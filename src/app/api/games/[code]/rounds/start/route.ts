@@ -38,17 +38,31 @@ export const POST = hostRoute(async ({ s, code, userId, game }, body) => {
   )
   if (!questions.length) return fail('NOT_ENOUGH_QUESTIONS', 409)
 
+  // Hra sa spustí len raz a len z nastavenia. Súbežná zmena nastavenia potom neprejde.
+  const { data: opened, error: gameErr } = await s
+    .from('herd_games')
+    .update({ phase: 'playing', active_round_index: round.idx })
+    .eq('code', code)
+    .eq('phase', game.phase)
+    .select('code')
+  if (gameErr) throw gameErr
+  if (!opened?.length) return fail('WRONG_STATE', 409)
+
   const { data: started, error: startErr } = await s
     .from('herd_rounds')
     .update({ settings: { ...round.settings, questions }, status: 'shown', q_index: 0, count: questions.length, timer_deadline: null })
     .eq('id', round.id)
     .eq('status', 'ready')
     .select('id')
-  if (startErr) throw startErr
-  if (!started?.length) return fail('WRONG_STATE', 409)
-
-  const { error: gameErr } = await s.from('herd_games').update({ phase: 'playing', active_round_index: round.idx }).eq('code', code)
-  if (gameErr) throw gameErr
+  if (startErr || !started?.length) {
+    // Kolo sa nespustilo. Ak nebeží ani iné, vráť hru do nastavenia, aby neuviazla.
+    if (game.phase === 'round_setup') {
+      const { count } = await s.from('herd_rounds').select('id', { count: 'exact', head: true }).eq('game_code', code).neq('status', 'ready')
+      if (count === 0) await s.from('herd_games').update({ phase: 'round_setup' }).eq('code', code).eq('phase', 'playing')
+    }
+    if (startErr) throw startErr
+    return fail('WRONG_STATE', 409)
+  }
 
   if (run.id) {
     const { error: usageErr } = await s.from('herd_question_usage').upsert(

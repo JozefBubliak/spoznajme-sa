@@ -6,7 +6,8 @@ import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import { Check, Copy, QrCode, Share2, Volume2, VolumeX, WifiOff } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { errorMessage } from '@/lib/herdvote/messages'
-import { LIMITS, plural, type PlayerStats } from '@/lib/herdvote/rules'
+import { LIMITS, plural, sizeLimits, type PlayerStats } from '@/lib/herdvote/rules'
+import { herdTexts } from '@/lib/herdvote/texts'
 import { sfx, haptic, burstConfetti, bigConfetti, nickSuggestions } from './_fx'
 import Qr from './_Qr'
 import { api, memory, serverTime, useGame, type GameState, type Player, type PlayerSession } from './_useGame'
@@ -748,6 +749,20 @@ function PlayerFinal({ gs, playerId, reduced }: { gs: GameState; playerId: strin
   )
 }
 
+// ─── Skúšobná a plná hra ──────────────────────────────────────────────────────
+
+/** Pred hrou povie moderátorovi, čo má zadarmo a čo ponúka plná verzia. */
+function TrialNotice({ gs, lang }: { gs: GameState; lang: string }) {
+  if (!gs.level || gs.level === 'full') return null
+  const t = herdTexts(lang).game
+  return (
+    <div className="rounded-2xl border border-amber-300/60 bg-[hsl(250_30%_12%/0.92)] px-4 py-3 text-sm text-white">
+      {gs.level === 'trial' ? <><p className="font-bold">{t.trialBadge}</p><p className="mt-0.5 text-white/90">{t.trialMore}</p></> : <p>{t.noneText}</p>}
+      <a href={`/${lang}/herd-vote/upgrade`} className="mt-2 inline-block font-bold text-amber-200 underline underline-offset-4">{t.buy}</a>
+    </div>
+  )
+}
+
 // ─── Moderator Lobby ──────────────────────────────────────────────────────────
 
 function ModeratorLobby({ gs, code, lang, onRefresh }: {
@@ -784,6 +799,7 @@ function ModeratorLobby({ gs, code, lang, onRefresh }: {
   return (
     <div className="hv-bg hv-particles">
       <div className="max-w-2xl mx-auto p-4 pb-20 sm:p-6 sm:pb-20 space-y-5">
+        <TrialNotice gs={gs} lang={lang} />
         <div className="hv-card-glow p-5 sm:p-8 text-center space-y-5">
           <div className="space-y-1">
             <h1 className="hv-text-dim text-xs uppercase tracking-widest font-semibold">Kód hry</h1>
@@ -882,10 +898,11 @@ const GROUP_FILTERS = [
 
 const searchable = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-function ModeratorRoundSetup({ gs, code, onRefresh }: {
-  gs: GameState; code: string; onRefresh: () => Promise<void>
+function ModeratorRoundSetup({ gs, code, lang, onRefresh }: {
+  gs: GameState; code: string; lang: string; onRefresh: () => Promise<void>
 }) {
   const configured = gs.rounds ?? []
+  const max = sizeLimits(gs.level ?? 'full')
   const totalRounds = gs.total_rounds || 0
   const nextIdx = configured.length
 
@@ -898,7 +915,7 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
   const [filterGroup, setFilterGroup] = useState('all')
   // null = toľko kôl, koľko kategórií
   const [numRounds, setNumRounds] = useState<number | null>(null)
-  const roundsCount = Math.min(LIMITS.rounds, Math.max(1, numRounds ?? selCats.length))
+  const roundsCount = Math.min(max.rounds, Math.max(1, numRounds ?? selCats.length))
 
   // Krok 2: nastavenie kôl. Výber kategórií prežije aj obnovenie stránky.
   const picksKey = `herd-picks-${code}`
@@ -928,7 +945,8 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
   const toggleCat = (cat: Category) =>
     setSelCats(prev => prev.some(c => c.id === cat.id)
       ? prev.filter(c => c.id !== cat.id)
-      : prev.length < LIMITS.rounds ? [...prev, cat] : prev)
+      : max.rounds === 1 ? [cat]
+        : prev.length < max.rounds ? [...prev, cat] : prev)
 
   const run = async (work: () => Promise<{ error?: string }>) => {
     setBusy(true); setErr('')
@@ -982,9 +1000,11 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
       <div className="hv-bg hv-particles">
         <div className="max-w-2xl mx-auto p-4 pb-20 sm:p-6 sm:pb-20 space-y-4">
           <div className="pt-2">
-            <h1 className="text-2xl font-black text-white">Vyber kategórie</h1>
-            <p className="text-white/85 text-sm">Každá kategória je jedno kolo, v poradí, v akom ich vyberieš. V hre: {players(gs.playerCount)}.</p>
+            <h1 className="text-2xl font-black text-white">{max.rounds === 1 ? 'Vyber kategóriu' : 'Vyber kategórie'}</h1>
+            <p className="text-white/85 text-sm">{max.rounds > 1 && 'Každá kategória je jedno kolo, v poradí, v akom ich vyberieš. '}V hre: {players(gs.playerCount)}.</p>
           </div>
+
+          <TrialNotice gs={gs} lang={lang} />
 
           <input
             type="search"
@@ -1056,7 +1076,7 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
           )}
 
           <div className="sticky bottom-3 z-10 space-y-3 rounded-2xl border border-white/20 bg-[hsl(250_30%_10%/0.96)] p-4 shadow-2xl">
-            {selCats.length > 0 && (
+            {selCats.length > 0 && max.rounds > 1 && (
               <div className="flex items-center gap-3 pr-12 sm:pr-0">
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white">Počet kôl</div>
@@ -1072,7 +1092,7 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
                   <button type="button" aria-label="Ubrať kolo" disabled={roundsCount <= 1} onClick={() => setNumRounds(roundsCount - 1)}
                     className="w-11 h-11 rounded-lg border border-white/25 text-lg text-white hover:bg-white/10 disabled:opacity-40">−</button>
                   <span aria-live="polite" className="w-6 text-center text-lg font-black text-white">{roundsCount}</span>
-                  <button type="button" aria-label="Pridať kolo" disabled={roundsCount >= LIMITS.rounds} onClick={() => setNumRounds(roundsCount + 1)}
+                  <button type="button" aria-label="Pridať kolo" disabled={roundsCount >= max.rounds} onClick={() => setNumRounds(roundsCount + 1)}
                     className="w-11 h-11 rounded-lg border border-white/25 text-lg text-white hover:bg-white/10 disabled:opacity-40">+</button>
                 </div>
               </div>
@@ -1099,6 +1119,8 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
           <h1 className="text-2xl font-black text-white">{allConfigured ? 'Všetko je pripravené' : 'Nastavenie kôl'}</h1>
           <p className="text-white/85 text-sm">Hra {code} · {players(gs.playerCount)} · {roundsText(totalRounds)}</p>
         </div>
+
+        <TrialNotice gs={gs} lang={lang} />
 
         <ol className="grid grid-cols-3 gap-2">
           {Array.from({ length: totalRounds }, (_, i) => {
@@ -1129,7 +1151,7 @@ function ModeratorRoundSetup({ gs, code, onRefresh }: {
             )}
 
             <div className="grid grid-cols-2 gap-4">
-              <NumberField label="Počet otázok" min={1} max={LIMITS.questions} value={qCount} onChange={setQCount} />
+              <NumberField label="Počet otázok" min={1} max={max.questions} value={qCount} onChange={setQCount} />
               <NumberField label="Sekúnd na otázku" min={LIMITS.minSeconds} max={LIMITS.maxSeconds} value={seconds} onChange={setSeconds} />
             </div>
             {chosenCat && qCount > chosenCat.question_count && (
@@ -1426,9 +1448,17 @@ function ModeratorFinal({ gs, code, lang, reduced, onRefresh }: {
           <FinalPodium players={list} />
           <div className="w-full max-w-sm space-y-3">
             <ErrorNote>{err}</ErrorNote>
-            <button type="button" onClick={rematch} disabled={busy} className="hv-btn-success w-full py-4 text-lg font-black">
-              {busy ? 'Pripravujem…' : '🔁 Odveta s tými istými hráčmi'}
-            </button>
+            {gs.level && gs.level !== 'full' ? (
+              <div className="hv-card-glow space-y-3 p-5 text-center">
+                <h2 className="font-sans text-lg font-bold tracking-normal text-white">{herdTexts(lang).game.doneTitle}</h2>
+                <p className="text-sm text-white/90">{herdTexts(lang).game.doneText}</p>
+                <a href={`/${lang}/herd-vote/upgrade`} className="hv-btn-primary block w-full py-4 text-lg font-black">{herdTexts(lang).game.buy}</a>
+              </div>
+            ) : (
+              <button type="button" onClick={rematch} disabled={busy} className="hv-btn-success w-full py-4 text-lg font-black">
+                {busy ? 'Pripravujem…' : '🔁 Odveta s tými istými hráčmi'}
+              </button>
+            )}
             <a href={`/${lang}/herd-vote/lobby`} className="hv-btn-secondary block w-full py-3 text-center">Späť na moje hry</a>
           </div>
         </>
@@ -1581,7 +1611,7 @@ export default function GameScreen({ code, lang = 'sk' }: { code: string; lang?:
   const screen = (() => {
     if (gs.isOwner) {
       if (phase === 'lobby') return <ModeratorLobby gs={gs} code={code} lang={lang} onRefresh={refresh} />
-      if (phase === 'config' || phase === 'round_setup') return <ModeratorRoundSetup gs={gs} code={code} onRefresh={refresh} />
+      if (phase === 'config' || phase === 'round_setup') return <ModeratorRoundSetup gs={gs} code={code} lang={lang} onRefresh={refresh} />
       if (phase === 'playing') return <ModeratorPlaying gs={gs} code={code} onRefresh={refresh} deltas={deltas} />
       return <ModeratorFinal gs={gs} code={code} lang={lang} reduced={reduced} onRefresh={refresh} />
     }

@@ -1,10 +1,11 @@
 import { describe, expect, it } from '@jest/globals'
 import {
-  answerDecision, clampInt, joinDecision, nameKey, nextStats, normalizeCode, normalizeName,
-  pickQuestions, plural, rankPlayers, sanitizeScoring,
+  TRIAL_LIMITS, answerDecision, clampInt, gameLevel, joinDecision, nameKey, nextStats, normalizeCode, normalizeName,
+  pickQuestions, plural, rankPlayers, sanitizeScoring, sizeLimits,
 } from '../rules'
 import { calculateRoundScores } from '../scoring'
 import { errorMessage } from '../messages'
+import { herdTexts } from '../texts'
 
 describe('vstup do hry', () => {
   it('kód znesie medzery, pomlčky a malé písmená', () => {
@@ -103,4 +104,31 @@ it('texty: skloňovanie a zrozumiteľné chyby', () => {
   expect([1, 3, 5, 0].map((n) => plural(n, 'hráč', 'hráči', 'hráčov'))).toEqual(['1 hráč', '3 hráči', '5 hráčov', '0 hráčov'])
   expect(errorMessage('NAME_TAKEN')).toMatch(/meno/)
   expect(errorMessage('relation "x" does not exist')).toBe(errorMessage('SERVER'))
+})
+
+describe('skúšobná a plná hra', () => {
+  it('platba má vždy prednosť pred skúšobným nárokom', () => {
+    expect([gameLevel(true, true), gameLevel(true, false), gameLevel(false, true), gameLevel(false, false)]).toEqual(['full', 'full', 'trial', 'none'])
+  })
+
+  it('len zaplatená hra má plnú dĺžku', () => {
+    expect(sizeLimits('full')).toEqual({ rounds: 20, questions: 20 })
+    expect(sizeLimits('trial')).toEqual(TRIAL_LIMITS)
+    expect(sizeLimits('none')).toEqual(TRIAL_LIMITS)
+  })
+
+  it('texty sľubujú presne to, čo server dovolí, v oboch jazykoch', () => {
+    const { rounds, questions } = TRIAL_LIMITS
+    expect(herdTexts('sk').game.trialBadge).toContain(`${rounds} kolo, ${questions} otázok`)
+    expect(herdTexts('en').game.trialBadge).toContain(`${rounds} round, ${questions} questions`)
+    expect(errorMessage('TRIAL_USED', 'en')).toContain('€9')
+    expect(errorMessage('TRIAL_USED')).toContain('9 €')
+    expect(herdTexts('cs')).toBe(herdTexts('sk'))
+  })
+
+  it('oba slovníky majú rovnaké kľúče', () => {
+    const shape = (v: unknown): unknown =>
+      Array.isArray(v) ? v.map(shape) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x)])) : typeof v
+    expect(shape(herdTexts('en'))).toEqual(shape(herdTexts('sk')))
+  })
 })

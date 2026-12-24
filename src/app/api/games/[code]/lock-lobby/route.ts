@@ -18,11 +18,14 @@ export const POST = hostRoute(async ({ s, code, game }, body) => {
     if (!count) return fail('NO_PLAYERS', 409)
   }
 
-  const { error } = await s
+  const { data: moved, error } = await s
     .from('herd_games')
     .update({ lobby_locked: locked, ...(leavingLobby ? { phase: 'config' } : {}) })
     .eq('code', code)
+    .eq('phase', game.phase)
+    .select('code')
   if (error) throw error
+  if (!moved?.length) return fail('WRONG_STATE', 409)
   await publish(code, { type: 'game:changed' })
   return NextResponse.json({ ok: true })
 })

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronDown, Languages, Settings, Users } from 'lucide-react'
 import { SUPPORTED_LOCALES, type Locale } from '@/i18n/config'
 import { useAuth } from '@/hooks/useAuth'
+import { herdTexts } from '@/lib/herdvote/texts'
 import { normalizeCode } from '@/lib/herdvote/rules'
 
 const LOCALE_LABELS: Record<Locale, { label: string; flag: string }> = {
@@ -23,6 +24,7 @@ const LOCALE_LABELS: Record<Locale, { label: string; flag: string }> = {
 type Role = 'host' | 'player'
 
 export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
+  const t = herdTexts(lang).entry
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const [role, setRole] = useState<Role>('host')
@@ -35,7 +37,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
   const selectedLocale = LOCALE_LABELS[lang]
   const normalizedCode = useMemo(() => normalizeCode(joinCode), [joinCode])
 
-  const lobbyPath = `/${lang}/herd-vote/lobby`
+  const lobbyPath = `/${lang}/herd-vote/lobby${paid ? '?payment=success' : ''}`
   // Logged in → straight to the lobby. Logged out → login first, then land
   // right back in the lobby (no confusing bounce mid-flow).
   const hostHref = user ? lobbyPath : `/auth?next=${encodeURIComponent(lobbyPath)}`
@@ -47,7 +49,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
 
   const joinGame = () => {
     if (!normalizedCode) {
-      setErr('Zadaj kód hry.')
+      setErr(t.codeMissing)
       return
     }
     setErr('')
@@ -58,7 +60,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
     <div className="w-full max-w-md mx-auto space-y-4">
       {paid && (
         <p role="status" className="rounded-2xl bg-white px-5 py-4 text-center text-sm font-bold text-purple-900">
-          Ďakujeme, platba prebehla. Prístup sa zapne do minúty, potom môžeš vytvoriť hru.
+          {t.paid}
         </p>
       )}
       {/* Role toggle */}
@@ -69,7 +71,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
           onClick={() => setRole('host')}
           className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${role === 'host' ? 'bg-white text-purple-700 shadow-lg' : 'text-white hover:bg-white/10'}`}
         >
-          Moderujem
+          {t.host}
         </button>
         <button
           type="button"
@@ -77,7 +79,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
           onClick={() => setRole('player')}
           className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${role === 'player' ? 'bg-white text-purple-700 shadow-lg' : 'text-white hover:bg-white/10'}`}
         >
-          Hrám
+          {t.player}
         </button>
       </div>
 
@@ -90,12 +92,10 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
               </div>
               <div className="text-left">
                 <h2 className="text-lg font-black text-white">
-                  {user ? 'Spustiť hru' : 'Vytvoriť hru'}
+                  {t.hostTitle}
                 </h2>
                 <p className="text-sm text-white/80 mt-0.5">
-                  {user
-                    ? 'Si prihlásený. Klikni a rovno pripravíš lobby a QR kód.'
-                    : 'Pripravíš lobby, QR kód a ručne riadiš otázky aj časomieru.'}
+                  {t.hostText}
                 </p>
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
               disabled={authLoading}
               className="hv-btn-primary w-full py-4 text-base font-black rounded-2xl"
             >
-              {authLoading ? 'Načítavam…' : user ? 'Spustiť hru →' : 'Prihlásiť sa a vytvoriť hru →'}
+              {authLoading ? t.loading : user ? t.hostButton : t.loginButton}
             </button>
           </>
         ) : (
@@ -115,8 +115,8 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
                 <Users className="w-5 h-5 text-blue-200" />
               </div>
               <div className="text-left">
-                <h2 className="text-lg font-black text-white">Pripojiť sa</h2>
-                <p className="text-sm text-white/80 mt-0.5">Zadaj kód z obrazovky moderátora. Meno doplníš v ďalšom kroku.</p>
+                <h2 className="text-lg font-black text-white">{t.joinTitle}</h2>
+                <p className="text-sm text-white/80 mt-0.5">{t.joinText}</p>
               </div>
             </div>
             <input
@@ -124,12 +124,12 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
               onChange={e => { setJoinCode(e.target.value.toUpperCase()); setErr('') }}
               onKeyDown={e => e.key === 'Enter' && joinGame()}
               maxLength={12}
-              aria-label="Kód hry"
+              aria-label={t.codeLabel}
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="go"
-              placeholder="KÓD HRY"
+              placeholder="AB12CD"
               className="hv-input w-full px-4 py-4 text-center text-3xl font-black font-mono tracking-[0.25em] uppercase"
             />
             {err && (
@@ -142,7 +142,7 @@ export default function HerdVoteEntryClient({ lang }: { lang: Locale }) {
               onClick={joinGame}
               className="hv-btn-primary w-full py-4 text-base font-black rounded-2xl"
             >
-              Pripojiť sa k hre →
+              {t.joinButton}
             </button>
           </>
         )}

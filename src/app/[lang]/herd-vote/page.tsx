@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { normalizeUrlLocale } from '@/lib/i18n-routing'
 import { type Locale, SUPPORTED_LOCALES } from '@/i18n/config'
+import { herdTexts } from '@/lib/herdvote/texts'
+import Pricing from './_Pricing'
 import HerdVoteEntryClient from './HerdVoteEntryClient'
 
 type P = { params: Promise<{ lang: string }> }
@@ -11,41 +13,11 @@ export default async function HerdVoteHubPage({ params }: P) {
   const lang = normalizeUrlLocale(raw)
   if (!SUPPORTED_LOCALES.includes(lang as Locale)) notFound()
 
-  const stats = [
-    { value: '23', label: 'kategórií' },
-    { value: '2 600+', label: 'otázok' },
-    { value: '2–50', label: 'hráčov' },
-    { value: '0', label: 'inštalácií' },
-  ]
-
-  const steps = [
-    { n: '1', title: 'Vytvor hru', desc: 'Prihlás sa a klikni. Dostaneš 6-znakový kód a QR. Trvá to 10 sekúnd.' },
-    { n: '2', title: 'Hráči sa pripoja', desc: 'Naskenujú QR alebo zadajú kód v telefóne. Žiadna aplikácia, žiadna registrácia.' },
-    { n: '3', title: 'Ty moderuješ', desc: 'Čítaš otázky, spúšťaš časomieru, odhaľuješ správne odpovede aj zaujímavosti.' },
-    { n: '4', title: 'Rebríček naživo', desc: 'Body podľa rýchlosti, série 🔥, pohyb v poradí a finálne pódium s konfetami.' },
-  ]
-
-  const categories = [
-    { icon: '🎬', name: 'Popkultúra – Hudba, Film, Seriály' },
-    { icon: '🐾', name: 'Zvieratá & rastliny' },
-    { icon: '🪐', name: 'Vesmír a planéty' },
-    { icon: '🎨', name: 'Kultúra a umenie' },
-    { icon: '⚽', name: 'Šport' },
-    { icon: '🏛️', name: 'História Svet' },
-    { icon: '💬', name: 'Slang a internetová kultúra' },
-    { icon: '🤯', name: 'Zábavné rekordy & kuriozity' },
-    { icon: '🇸🇰', name: 'História Slovensko' },
-    { icon: '🧠', name: 'Logika & rýchla matematika' },
-    { icon: '💻', name: 'Technológie a vynálezy' },
-    { icon: '🎯', name: 'Tipni si' },
-  ]
-
-  const audiences = [
-    { icon: '👨‍👩‍👦', title: 'Rodina', desc: 'Večer pri stole namiesto telefónov v ruke.' },
-    { icon: '👫', title: 'Partia', desc: 'Rozhýbe aj skupinu, ktorá sa ešte dobre nepozná.' },
-    { icon: '💼', title: 'Tím / práca', desc: 'Teambuilding bez trápnosti a nútených aktivít.' },
-    { icon: '🏫', title: 'Škola', desc: 'Trieda proti triede. Rýchle, férové, bez vylučovania.' },
-  ]
+  const t = herdTexts(lang)
+  const stats = ['23', '2600+', '2–50', '0'].map((value, i) => ({ value, label: t.stats[i] }))
+  const steps = t.steps.map(([title, desc], i) => ({ n: String(i + 1), title, desc }))
+  const categories = ['🎬', '🐾', '🪐', '🎨', '⚽', '🏛️', '💬', '🤯', '🇸🇰', '🧠', '💻', '🎯'].map((icon, i) => ({ icon, name: t.categories[i] }))
+  const audiences = ['👨‍👩‍👦', '👫', '💼', '🏫'].map((icon, i) => ({ icon, title: t.audiences[i][0], desc: t.audiences[i][1] }))
 
   return (
     <div className="hv-bg hv-particles min-h-screen">
@@ -54,15 +26,14 @@ export default async function HerdVoteHubPage({ params }: P) {
       <section className="max-w-5xl mx-auto px-5 pt-14 pb-14 md:pt-20">
         <div className="text-center space-y-4 mb-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-white/80 backdrop-blur-md">
-            <span>🐂</span> Pub-kvíz s moderátorom
+            <span>🐂</span> {t.badge}
           </span>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tight leading-[1.05]">
-            Otázka na plátne.<br />
-            <span className="hv-text-gradient">Odpovede na mobiloch.</span>
+            {t.title1}<br />
+            <span className="hv-text-gradient">{t.title2}</span>
           </h1>
-          <p className="text-white/70 text-base md:text-lg max-w-xl mx-auto">
-            Ty čítaš otázky a moderuješ, hráči ťukajú na telefóne. Body za rýchlosť,
-            série a naživo sa mení rebríček. Hra na 15–45 minút.
+          <p className="text-white/85 text-base md:text-lg max-w-xl mx-auto">
+            {t.intro}
           </p>
         </div>
 
@@ -78,10 +49,16 @@ export default async function HerdVoteHubPage({ params }: P) {
         </div>
       </section>
 
+      {/* PRICE */}
+      <section className="max-w-2xl mx-auto px-5 pb-6">
+        <h2 className="text-xs font-black text-white/80 uppercase tracking-[0.25em] text-center mb-6">{t.price.title}</h2>
+        <Pricing lang={lang} />
+      </section>
+
       {/* HOW IT WORKS */}
       <section className="max-w-5xl mx-auto px-5 py-14">
-        <h2 className="text-xs font-black text-white/60 uppercase tracking-[0.25em] text-center mb-10">
-          Ako to funguje
+        <h2 className="text-xs font-black text-white/80 uppercase tracking-[0.25em] text-center mb-10">
+          {t.howTitle}
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {steps.map(s => (
@@ -100,12 +77,12 @@ export default async function HerdVoteHubPage({ params }: P) {
       <section className="max-w-5xl mx-auto px-5 py-14">
         <div className="flex items-end justify-between mb-6 gap-4">
           <div>
-            <h2 className="text-xs font-black text-white/60 uppercase tracking-[0.25em]">Kategórie</h2>
-            <p className="text-white/80 text-sm mt-1">Vyber si sadu na každé kolo. Otázky sa v hre neopakujú.</p>
+            <h2 className="text-xs font-black text-white/80 uppercase tracking-[0.25em]">{t.catTitle}</h2>
+            <p className="text-white/80 text-sm mt-1">{t.catText}</p>
           </div>
           <Link href={`/${lang}/herd-vote/kategorie`}
             className="shrink-0 text-xs font-bold text-purple-300 hover:text-purple-200 transition-colors whitespace-nowrap">
-            Všetky →
+            {t.catAll}
           </Link>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -120,8 +97,8 @@ export default async function HerdVoteHubPage({ params }: P) {
 
       {/* AUDIENCES */}
       <section className="max-w-5xl mx-auto px-5 py-14">
-        <h2 className="text-xs font-black text-white/60 uppercase tracking-[0.25em] text-center mb-10">
-          Pre koho
+        <h2 className="text-xs font-black text-white/80 uppercase tracking-[0.25em] text-center mb-10">
+          {t.forTitle}
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {audiences.map(a => (
@@ -138,15 +115,15 @@ export default async function HerdVoteHubPage({ params }: P) {
       <section className="max-w-xl mx-auto px-5 py-16 text-center">
         <div className="hv-card-glow p-8 md:p-10 space-y-4">
           <div className="text-4xl">🚀</div>
-          <h2 className="text-2xl md:text-3xl font-black text-white">Pripravený hrať?</h2>
+          <h2 className="text-2xl md:text-3xl font-black text-white">{t.ctaTitle}</h2>
           <p className="text-sm text-white/80">
-            Nič sa neinštaluje a hráči nepotrebujú účet. Otvor hru a pošli odkaz.
+            {t.ctaText}
           </p>
           <Link
             href={`/${lang}/herd-vote/lobby`}
             className="hv-btn-primary w-full py-4 text-base font-black rounded-2xl block text-center"
           >
-            Vytvoriť hru →
+            {t.ctaButton}
           </Link>
         </div>
       </section>

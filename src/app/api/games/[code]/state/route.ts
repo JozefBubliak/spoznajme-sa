@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '../../_session'
 import { fail, type GameSettings, type RoundRow, type RouteContext } from '../../_host'
+import { levelOf } from '../../_access'
 import { isPlayerToken, playerPin } from '../../_token'
 import { supabaseServer } from '@/integrations/supabase/server'
 import { EMPTY_STATS, normalizeCode, rankPlayers } from '@/lib/herdvote/rules'
@@ -49,6 +50,9 @@ export async function GET(req: Request, context: RouteContext) {
       myStats: myPlayer ? stats[myPlayer.id] ?? EMPTY_STATS : null,
       serverNow: Date.now(),
     }
+
+    // Moderátorovi povedz, či môže nastaviť plnú hru a dať odvetu.
+    if (isOwner && game.phase !== 'playing') result.level = await levelOf(session!.user, game.settings as GameSettings | null)
 
     if (game.phase === 'playing' || game.phase === 'round_setup') {
       const { data, error } = await s

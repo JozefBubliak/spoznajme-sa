@@ -30,6 +30,27 @@ Každý prechod sa v databáze urobí len z očakávaného stavu, takže dvojit�
 - Kto otvorí hru na inom telefóne, vráti sa menom a 6-miestnym kódom, ktorý mu ukáže moderátor.
 - Kategória sa ponúka, ak má aspoň 5 otázok. Otázky sa v hre opakujú, až keď sa minú nepoužité.
 
+## Čo je zadarmo a čo za 9 €
+
+Rozhodnutie majiteľa z 24. 12. 2026: jedna krátka hra zadarmo, plná hra 9 € jednorazovo. Hráči neplatia nikdy.
+
+| | Skúšobná hra | Plná hra |
+|---|---|---|
+| Počet | jedna na účet moderátora | neobmedzene, aj odvety |
+| Dĺžka | 1 kolo, najviac 5 otázok (asi 5 minút) | do 20 kôl po 20 otázok |
+| Hráči | do 50 | do 50 |
+
+- Dĺžku určuje `TRIAL_LIMITS` v `rules.ts`. Rovnaké čísla sú v textoch, zhodu stráži test.
+- Nárok je riadok `herd-vote-trial` v `user_entitlements`. Tabuľka dovolí jeden riadok na účet a produkt, takže ani súbežné
+  požiadavky nedajú dve hry. Netreba na to novú migráciu.
+- Úroveň hry (`full` / `trial` / `none`) počíta server pri každom nastavení a odvete z platby, nie z údajov v požiadavke
+  (`src/app/api/games/_access.ts`). Kto zaplatí počas skúšobnej, má tú istú hru hneď plnú.
+- Rozohratá skúšobná hra nevyprší, moderátor sa k nej vie vrátiť. Predčasné ukončenie ju však minie.
+- Zaplatený účet skúšobný nárok nikdy nemíňa. Pri výpadku databázy server radšej ohlási chybu.
+- Neplatiaci nevie znova použiť ani svoju staršiu hru spred tejto zmeny (`none`).
+- Ak by server spadol presne medzi nárokom a založením hry, nárok ostane minutý. Vráti ho zmazanie riadku `herd-vote-trial`.
+- `NEXT_PUBLIC_TESTING_MODE=true` dá plnú hru každému prihlásenému. **Na produkcii musí byť vypnuté**, inak sa nič nepredá.
+
 ## Bezpečnosť
 
 - Každú akciu moderátora overuje `src/app/api/games/_host.ts`: prihlásenie a vlastníctvo hry. Cudzia hra = 404.
@@ -37,7 +58,8 @@ Každý prechod sa v databáze urobí len z očakávaného stavu, takže dvojit�
 - Správna odpoveď odíde zo servera až po uzamknutí otázky. Realtime správy neobsahujú otázky, odpovede ani mená.
 - Migrácia `20261224_herd_vote_hardening.sql` zavrie tabuľky hry pre verejný kľúč a pridá poistky proti duplicitám.
   **Na produkcii sa musí spustiť ručne, a to až po nasadení tejto verzie hry.** Staršia verzia by po nej moderátorovi
-  hlásila „Hra nenájdená“. Nová hra funguje aj bez migrácie, no dovtedy je ochrana tabuliek neoverená.
+  hlásila „Hra nenájdená“. Nová hra funguje aj bez migrácie, no dovtedy je ochrana tabuliek neoverená:
+  kto by smel v databáze meniť vlastnú hru priamo, vedel by obísť aj limit skúšobnej hry. Preto ju spusti hneď po nasadení.
 
 ## Spojenie
 
@@ -57,6 +79,12 @@ Merané v prehliadači (24. 12. 2026, 2 otázky v bežnom tempe, asi 85 s): hrá
 | Úvod, lobby, platba | `src/app/[lang]/herd-vote/**` |
 
 `/[lang]/apps/herd-vote/**` je stará cesta, presmerúva sa na `/herd-vote`.
+
+## Poradie spustenia
+
+1. Over v databáze, že existuje tabuľka `user_entitlements` (migrácia `20260525_user_entitlements.sql`), a vypni testovací režim.
+2. Nasaď kód.
+3. Hneď potom spusti `20261224_herd_vote_hardening.sql`.
 
 ## Testy
 

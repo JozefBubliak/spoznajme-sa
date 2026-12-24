@@ -1,12 +1,14 @@
 'use client'
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
+import { herdTexts } from '@/lib/herdvote/texts'
 import { normalizeCode } from '@/lib/herdvote/rules'
 
 export default function HerdVoteJoinPage() {
   const router = useRouter()
   const params = useParams() as { lang?: string }
   const lang = params?.lang ?? 'sk'
+  const t = herdTexts(lang).entry
   const [code, setCode] = useState('')
 
   const go = () => {
@@ -21,8 +23,8 @@ export default function HerdVoteJoinPage() {
           <div className="inline-flex items-center gap-2 hv-badge bg-purple-500/15 text-purple-300 border border-purple-500/20">
             <span>🐂</span><span>Herd Vote</span>
           </div>
-          <h1 className="text-3xl font-black text-white">Pripojiť sa</h1>
-          <p className="text-white/85 text-sm">Zadaj kód od moderátora</p>
+          <h1 className="text-3xl font-black text-white">{t.joinTitle}</h1>
+          <p className="text-white/85 text-sm">{t.joinText}</p>
         </div>
 
         <div className="hv-card-glow p-6 space-y-4">
@@ -33,7 +35,7 @@ export default function HerdVoteJoinPage() {
             onKeyDown={e => e.key === 'Enter' && go()}
             placeholder="AB12CD"
             maxLength={12}
-            aria-label="Kód hry"
+            aria-label={t.codeLabel}
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
@@ -45,7 +47,7 @@ export default function HerdVoteJoinPage() {
             disabled={normalizeCode(code).length < 4}
             className="hv-btn-primary w-full py-4 text-lg font-black"
           >
-            Vstúpiť do hry →
+            {t.joinButton}
           </button>
         </div>
       </div>

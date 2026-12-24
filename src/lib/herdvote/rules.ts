@@ -13,6 +13,20 @@ export const LIMITS = {
   answerGraceMs: 1000,
 } as const
 
+/** Skúšobná hra zadarmo: jedno krátke kolo, asi 5 minút. Hráčov smie byť rovnako ako v plnej hre. */
+export const TRIAL_LIMITS = { rounds: 1, questions: 5 } as const
+
+/** none = hra bez platby aj bez skúšobného nároku (staršia hra): dohrať sa dá, nastaviť novú nie. */
+export type GameLevel = 'full' | 'trial' | 'none'
+
+export function gameLevel(paid: boolean, trial: boolean): GameLevel {
+  return paid ? 'full' : trial ? 'trial' : 'none'
+}
+
+export function sizeLimits(level: GameLevel): { rounds: number; questions: number } {
+  return level === 'full' ? { rounds: LIMITS.rounds, questions: LIMITS.questions } : TRIAL_LIMITS
+}
+
 export type Letter = 'A' | 'B' | 'C' | 'D'
 
 export function isLetter(value: unknown): value is Letter {

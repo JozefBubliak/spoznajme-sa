@@ -11,7 +11,7 @@
     "verify:dotaznik-routing": "node scripts/verify-dotaznik-rich-routing.cjs",
     "test": "jest",
     "test:e2e": "cypress run",
-    "test:herd-vote": "node e2e/herd-vote/run.mjs"
+    "test:herd-vote": "node e2e/herd-vote/run.mjs && node e2e/herd-vote/trial.mjs"
   },
   "dependencies": {
     "@radix-ui/react-select": "^2.2.6",

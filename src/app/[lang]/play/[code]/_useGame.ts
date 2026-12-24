@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { subscribeToGame } from '@/lib/realtime/client'
 import type { HerdEvent } from '@/lib/realtime/types'
 import { nextPollDelay } from '@/lib/pollDelay'
-import type { PlayerStats } from '@/lib/herdvote/rules'
+import type { GameLevel, PlayerStats } from '@/lib/herdvote/rules'
 
 export type Phase = 'lobby' | 'config' | 'round_setup' | 'playing' | 'final'
 export type RoundStatus = 'ready' | 'shown' | 'running' | 'locked' | 'results' | 'finished'
@@ -27,6 +27,8 @@ export interface GameState {
   code: string; phase: Phase
   lobby_locked: boolean; total_rounds: number
   isOwner: boolean; playerCount: number
+  /** Len pre moderátora mimo hrania: plná hra, skúšobná, alebo bez nároku. */
+  level?: GameLevel
   players: Player[]; myPlayer: Player | null; myStats: PlayerStats | null
   forPlayer: string | null; serverNow: number
   round?: RoundInfo; rounds?: RoundInfo[]; question?: QuestionInfo
