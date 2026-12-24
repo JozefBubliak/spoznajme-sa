@@ -40,7 +40,7 @@ export function useStavy(par: ParLocal | null) {
     nacitaj()
     const onFocus = () => nacitaj()
     window.addEventListener('focus', onFocus)
-    const id = window.setInterval(nacitaj, 8000)
+    const id = window.setInterval(() => { if (document.visibilityState === 'visible') nacitaj() }, 15000)
     return () => {
       window.removeEventListener('focus', onFocus)
       window.clearInterval(id)

@@ -5,6 +5,11 @@ import { Container } from '@/components/Container'
 import { getToolFrontmatter, getTopicFrontmatter } from '@/lib/content'
 import { buildHreflangAlternates, normalizeUrlLocale } from '@/lib/i18n-routing'
 
+// Obsah je v kóde: stránka sa pripraví pri prvej návšteve a ďalej ide z CDN.
+export function generateStaticParams() {
+  return []
+}
+
 type P = { params: Promise<{ lang: string; tema: string; technika: string }> }
 
 function prettifySlug(value: string) {

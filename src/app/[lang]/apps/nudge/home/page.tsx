@@ -5,6 +5,9 @@ import { type Locale, SUPPORTED_LOCALES } from '@/i18n/config'
 import { getSession } from '@/app/api/games/_session'
 import { NudgeApp } from './NudgeApp'
 
+// Živé údaje alebo prihlásenie: nikdy nie z vyrovnávacej pamäte.
+export const dynamic = 'force-dynamic'
+
 type P = { params: Promise<{ lang: string }> }
 
 export const metadata = {

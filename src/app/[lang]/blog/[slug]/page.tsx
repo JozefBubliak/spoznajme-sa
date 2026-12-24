@@ -4,6 +4,11 @@ import { normalizeUrlLocale } from '@/lib/i18n-routing'
 import { type Locale, SUPPORTED_LOCALES } from '@/i18n/config'
 import { Container } from '@/components/Container'
 
+// Obsah je v kóde: stránka sa pripraví pri prvej návšteve a ďalej ide z CDN.
+export function generateStaticParams() {
+  return []
+}
+
 type P = { params: Promise<{ lang: string; slug: string }> }
 
 const articles: Record<string, { title: string; tag: string; time: string; content: string[] }> = {

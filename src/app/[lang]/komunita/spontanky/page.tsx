@@ -6,6 +6,9 @@ import { Container } from '@/components/Container'
 import { SpontankaCard } from '@/components/spontanky/SpontankaCard'
 import type { SpontankaWithStats } from '@/lib/spontanky/types'
 
+// Zoznam a rozdelenie na budúce/minulé podľa dátumu: obnova najviac raz za minútu.
+export const revalidate = 60
+
 type P = { params: Promise<{ lang: string }> }
 
 async function getSpontanky(): Promise<SpontankaWithStats[]> {

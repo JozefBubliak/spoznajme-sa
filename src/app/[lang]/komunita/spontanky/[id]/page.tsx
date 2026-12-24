@@ -5,6 +5,9 @@ import { type Locale, SUPPORTED_LOCALES } from '@/i18n/config'
 import { DetailView } from '@/components/spontanky/DetailView'
 import type { SpontankaDetail } from '@/lib/spontanky/types'
 
+// Živé údaje alebo prihlásenie: nikdy nie z vyrovnávacej pamäte.
+export const dynamic = 'force-dynamic'
+
 type P = { params: Promise<{ lang: string; id: string }> }
 
 async function getSpontanka(id: string): Promise<SpontankaDetail | null> {
