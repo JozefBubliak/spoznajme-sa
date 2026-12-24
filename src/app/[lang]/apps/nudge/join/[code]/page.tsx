@@ -4,6 +4,9 @@ import { type Locale, SUPPORTED_LOCALES } from '@/i18n/config'
 import { getSession } from '@/app/api/games/_session'
 import { NudgeJoin } from './NudgeJoin'
 
+// Živé údaje alebo prihlásenie: nikdy nie z vyrovnávacej pamäte.
+export const dynamic = 'force-dynamic'
+
 type P = { params: Promise<{ lang: string; code: string }> }
 
 export const metadata = { title: 'Pripojiť sa k páru | DeepTalks' }

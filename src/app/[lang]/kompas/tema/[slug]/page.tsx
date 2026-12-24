@@ -9,6 +9,11 @@ import {
   getKompasThemeItems,
 } from '@/lib/kompas-content'
 
+// Obsah je v kóde: stránka sa pripraví pri prvej návšteve a ďalej ide z CDN.
+export function generateStaticParams() {
+  return []
+}
+
 type P = { params: Promise<{ lang: string; slug: string }> }
 
 export default async function Page({ params }: P) {

@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useSearchParams } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useAuth } from "@/hooks/useAuth"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Menu, X } from "lucide-react"
 
 // Hub routes that have their own navigation — site header must be hidden there
@@ -15,9 +15,10 @@ const HUB_PATTERNS = [
 
 export default function SiteHeader({ lang: propLang }: { lang?: string }) {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const currentPath =
-    pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+  // useSearchParams by hlavičku vyradil z vopred pripraveného HTML.
+  const [query, setQuery] = useState("")
+  useEffect(() => setQuery(window.location.search), [pathname])
+  const currentPath = `${pathname ?? ""}${query}`
   const { user, signOut } = useAuth()
   const l = propLang || (pathname ? (pathname.split("/")[1] || "sk") : "sk")
   const [mobileOpen, setMobileOpen] = useState(false)

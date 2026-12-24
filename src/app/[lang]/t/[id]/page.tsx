@@ -6,6 +6,11 @@ import { Container } from '@/components/Container'
 import { findToolById } from '@/lib/content'
 import { buildHreflangAlternates, normalizeUrlLocale } from '@/lib/i18n-routing'
 
+// Obsah je v kóde: stránka sa pripraví pri prvej návšteve a ďalej ide z CDN.
+export function generateStaticParams() {
+  return []
+}
+
 type P = { params: Promise<{ lang: string; id: string }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {

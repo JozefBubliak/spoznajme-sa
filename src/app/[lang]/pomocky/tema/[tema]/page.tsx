@@ -6,6 +6,11 @@ import { getToolFrontmatters, getTopicFrontmatter } from '@/lib/content'
 import { buildHreflangAlternates, normalizeUrlLocale } from '@/lib/i18n-routing'
 import { KOMPAS_AUDIENCES, getKompasThemeBySlug } from '@/lib/kompas-content'
 
+// Obsah je v kóde: stránka sa pripraví pri prvej návšteve a ďalej ide z CDN.
+export function generateStaticParams() {
+  return []
+}
+
 type P = { params: Promise<{ lang: string; tema: string }> }
 
 function prettifySlug(value: string) {

@@ -7,6 +7,9 @@ import { getSession } from '@/app/api/games/_session'
 import { supabaseServer } from '@/integrations/supabase/server'
 import type { SpontankaDetail } from '@/lib/spontanky/types'
 
+// Živé údaje alebo prihlásenie: nikdy nie z vyrovnávacej pamäte.
+export const dynamic = 'force-dynamic'
+
 type P = { params: Promise<{ lang: string; id: string }> }
 
 async function getSpontankaDetail(id: string): Promise<SpontankaDetail | null> {
