@@ -265,7 +265,7 @@ function AnswerBtn({
       animate={
         isCorrect ? { opacity: 1, scale: [1, 1.03, 1] }
           : isWrong ? { opacity: 1, x: [0, -7, 7, -5, 5, 0] }
-            : { opacity: showResult && !selected ? 0.45 : locked && !selected ? 0.75 : 1 }
+            : { opacity: showResult && !selected ? 0.45 : locked && !selected ? 0.88 : 1 }
       }
       transition={{ delay: locked ? 0 : index * 0.06, duration: showResult ? 0.5 : 0.25 }}
       whileTap={!locked ? { scale: 0.96 } : undefined}
@@ -637,7 +637,7 @@ function PlayerGame({ gs, code, session, deltas, onRefresh }: {
         )}
 
         <div className="hv-card px-5 py-6 md:px-8 md:py-10">
-          <h1 className="text-white text-xl md:text-3xl font-black leading-snug text-center break-words">{q.text}</h1>
+          <h1 className="font-sans tracking-normal text-white text-xl md:text-3xl font-black leading-snug text-center break-words">{q.text}</h1>
         </div>
 
         <div role="status" className={status ? 'hv-card px-4 py-3 text-center text-sm md:text-base font-bold text-white' : 'sr-only'}>{status}</div>
@@ -716,7 +716,7 @@ function PlayerFinal({ gs, playerId, reduced }: { gs: GameState; playerId: strin
   }
 
   return (
-    <div className="hv-stage min-h-screen flex flex-col items-center justify-center px-4 pb-20 pt-6 gap-7">
+    <div className="hv-stage flex flex-col items-center justify-center px-4 pb-20 pt-6 gap-7">
       <div className="text-center animate-fade-in space-y-2">
         <div aria-hidden className="text-6xl">{won ? '👑' : '🏆'}</div>
         <h1 className="text-3xl font-black text-white">{won ? 'Víťazstvo je tvoje!' : 'Koniec hry!'}</h1>
@@ -1250,10 +1250,10 @@ function ModeratorPlaying({ gs, code, onRefresh, deltas }: {
   const maxStat = Math.max(1, ...Object.values(stats))
   const answered = gs.answeredCount ?? 0
   const everyone = gs.playerCount > 0 && answered >= gs.playerCount
-  const minor = 'w-full rounded-xl border border-white/25 bg-black/20 py-2.5 text-sm font-semibold text-white transition hover:bg-black/40 disabled:opacity-50'
+  const minor = 'w-full flex-1 basis-28 md:basis-full rounded-xl border border-white/25 bg-black/20 px-1 py-2.5 text-sm font-semibold text-white transition hover:bg-black/40 disabled:opacity-50'
 
   return (
-    <div className="hv-stage flex flex-col-reverse md:flex-row min-h-screen">
+    <div className="hv-stage flex flex-col-reverse md:flex-row">
       {/* Ovládanie: na mobile prilepené dole, na počítači vľavo */}
       <div className="sticky bottom-0 z-20 md:static w-full md:w-72 shrink-0 bg-[hsl(250_30%_12%/0.96)] md:bg-black/40 border-t md:border-t-0 md:border-r border-white/20 p-4 md:p-5 flex flex-col gap-3">
         <div className="flex md:flex-col items-center justify-between gap-3">
@@ -1266,7 +1266,7 @@ function ModeratorPlaying({ gs, code, onRefresh, deltas }: {
 
         <ErrorNote>{err}</ErrorNote>
 
-        <div className="space-y-2.5 pr-12 md:pr-0">
+        <div className="flex flex-wrap gap-2.5 pr-12 md:pr-0">
           {s === 'shown' && (
             <button type="button" onClick={() => act('rounds/timer/start', { roundId: round.id })} disabled={busy} className="hv-btn-success w-full py-3">
               ▶ Spustiť čas ({round.question_seconds} s)
@@ -1323,7 +1323,7 @@ function ModeratorPlaying({ gs, code, onRefresh, deltas }: {
         ) : q && (
           <>
             <div className="hv-card px-5 py-6 md:px-8 md:py-10">
-              <h1 className="text-white text-xl md:text-4xl font-black leading-snug text-center break-words">{q.text}</h1>
+              <h1 className="font-sans tracking-normal text-white text-xl md:text-4xl font-black leading-snug text-center break-words">{q.text}</h1>
             </div>
 
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
@@ -1414,7 +1414,7 @@ function ModeratorFinal({ gs, code, lang, reduced, onRefresh }: {
   }, [allRevealed, list.length, reduced])
 
   return (
-    <div className="hv-stage min-h-screen flex flex-col items-center justify-center px-4 pb-20 pt-6 gap-8">
+    <div className="hv-stage flex flex-col items-center justify-center px-4 pb-20 pt-6 gap-8">
       <div className="text-center animate-fade-in space-y-2">
         <div aria-hidden className="text-6xl">🏆</div>
         <h1 className="text-3xl md:text-4xl font-black text-white">{allRevealed ? 'Konečné poradie' : 'Kto vyhral?'}</h1>
@@ -1559,6 +1559,9 @@ export default function GameScreen({ code, lang = 'sk' }: { code: string; lang?:
     }
   }, [status, key, phase, reduced])
 
+  // Nová obrazovka začína hore, nie tam, kam bola odrolovaná predošlá.
+  useEffect(() => { window.scrollTo(0, 0) }, [phase, key])
+
   useWakeLock(!!gs && phase !== 'final' && (gs.isOwner || !!gs.myPlayer))
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -1608,7 +1611,7 @@ export default function GameScreen({ code, lang = 'sk' }: { code: string; lang?:
       {offline && <OfflineBanner />}
       {screen}
       <MuteButton />
-      <CountdownFlash trigger={countdownTick} reduced={reduced} />
+      <CountdownFlash trigger={status === 'running' ? countdownTick : 0} reduced={reduced} />
     </>
   )
 }

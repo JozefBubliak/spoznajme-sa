@@ -2,8 +2,13 @@
 // Standalone Herd Vote hub — own nav, no global SiteHeader
 import { use } from 'react'
 import Link from 'next/link'
+import { Geist, Instrument_Serif } from 'next/font/google'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
+
+// Globálne písmo webu nemá slovenské znaky (ľ, č, ť…), preto si ho hra načíta aj s latin-ext.
+const sans = Geist({ variable: '--font-geist-sans', subsets: ['latin', 'latin-ext'] })
+const heading = Instrument_Serif({ variable: '--font-instrument-serif', subsets: ['latin', 'latin-ext'], weight: '400' })
 
 function HerdVoteNav({ lang }: { lang: string }) {
   const pathname = usePathname()
@@ -22,7 +27,7 @@ function HerdVoteNav({ lang }: { lang: string }) {
             <span className="font-mono tracking-widest text-xs">HERD VOTE</span>
           </Link>
           <Link href={`/${lang}/herd-vote`}
-            className="text-xs text-white/80 hover:text-white/70 transition-colors">
+            className="text-xs text-white/80 hover:text-white transition-colors">
             ← Odísť z hry
           </Link>
         </div>
@@ -66,7 +71,7 @@ function HerdVoteNav({ lang }: { lang: string }) {
                 {user.email}
               </span>
               <button onClick={signOut}
-                className="text-xs text-white/80 hover:text-white/70 transition-colors">
+                className="text-xs text-white/80 hover:text-white transition-colors">
                 Odhlásiť
               </button>
             </>
@@ -96,10 +101,10 @@ export default function HerdVoteHubLayout({
   const { lang } = use(params)
 
   return (
-    <div className="hv-bg min-h-screen">
+    <div className={`${sans.variable} ${heading.variable} hv-bg min-h-screen font-sans`}>
       <HerdVoteNav lang={lang} />
       {/* Offset for fixed nav — gradient continues seamlessly behind it */}
-      <div className="pt-14">
+      <div className="hv-shell pt-14">
         {children}
       </div>
     </div>

@@ -11,6 +11,6 @@ Treba Docker a Chrome. V `.env.local` musia byť lokálne hodnoty (vypíše ich 
 (cd e2e/herd-vote && npx supabase start)
 bash e2e/herd-vote/setup-db.sh
 npm run build && npx next start -p 3100   # v druhom okne
-npm run test:herd-vote                    # HV_SHOTS=priečinok uloží aj snímky obrazoviek
+npm run test:herd-vote                    # HV_SHOTS=priečinok uloží snímky, HV_HOST_PHONE=1 dá aj moderátorovi mobil
 (cd e2e/herd-vote && npx supabase stop)
 ```

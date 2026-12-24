@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals'
 import {
   answerDecision, clampInt, joinDecision, nameKey, nextStats, normalizeCode, normalizeName,
   pickQuestions, plural, rankPlayers, sanitizeScoring,

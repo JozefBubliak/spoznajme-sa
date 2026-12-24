@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const productSlug = (body?.productSlug ?? 'herd-vote') as ProductSlug
   const lang = /^[a-z]{2}$/.test(body?.lang) ? (body.lang as string) : 'sk'
 
-  const product = Object.hasOwn(PRODUCTS, productSlug) ? PRODUCTS[productSlug] : undefined
+  const product = Object.prototype.hasOwnProperty.call(PRODUCTS, productSlug) ? PRODUCTS[productSlug] : undefined
   if (!product) {
     return NextResponse.json({ error: 'Unknown product' }, { status: 400 })
   }

@@ -2,6 +2,7 @@
 -- Aplikácia funguje aj bez tejto migrácie; tá zatvára priamy prístup k databáze
 -- verejným kľúčom (správne odpovede!) a bráni zdvojeným odpovediam a menám.
 -- Číta a zapisuje len server (service_role), telefóny hráčov databázu priamo nepoužívajú.
+-- POZOR na poradie: spusti až po nasadení novej verzie hry. Stará by potom moderátorovi hlásila „Hra nenájdená“.
 begin;
 
 do $$

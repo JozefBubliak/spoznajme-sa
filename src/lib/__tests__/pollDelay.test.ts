@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals'
 import { nextPollDelay } from '../pollDelay'
 
 const base = { phase: 'playing', hidden: false, idleMs: 0, live: true }

@@ -36,12 +36,15 @@ Každý prechod sa v databáze urobí len z očakávaného stavu, takže dvojit�
 - Hráč sa preukazuje podpísaným tokenom (`src/app/api/games/_token.ts`), nestačí poznať jeho ID.
 - Správna odpoveď odíde zo servera až po uzamknutí otázky. Realtime správy neobsahujú otázky, odpovede ani mená.
 - Migrácia `20261224_herd_vote_hardening.sql` zavrie tabuľky hry pre verejný kľúč a pridá poistky proti duplicitám.
-  **Na produkcii sa musí spustiť ručne.** Hra funguje aj bez nej, no dovtedy je ochrana tabuliek neoverená.
+  **Na produkcii sa musí spustiť ručne, a to až po nasadení tejto verzie hry.** Staršia verzia by po nej moderátorovi
+  hlásila „Hra nenájdená“. Nová hra funguje aj bez migrácie, no dovtedy je ochrana tabuliek neoverená.
 
 ## Spojenie
 
 Zmeny chodia cez Supabase Realtime (broadcast, kanál hry). Pri výpadku sa stav sťahuje náhradne; intervaly sú
 v `src/lib/pollDelay.ts`. Skrytá karta sa nepýta vôbec. Čas na otázku sa ráta podľa hodín servera.
+
+Merané v prehliadači (24. 12. 2026, 2 otázky v bežnom tempe, asi 85 s): hráč 56 → 12 načítaní stavu, moderátor 55 → 13.
 
 ## Súbory
 

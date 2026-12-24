@@ -297,6 +297,9 @@
     min-height: 100vh;
   }
 
+  /* Pod pevnou lištou (3.5rem) má obrazovka presne vyplniť zvyšok, nie presahovať. */
+  .hv-shell .hv-bg, .hv-shell .hv-stage { min-height: calc(100vh - 3.5rem); min-height: calc(100dvh - 3.5rem); }
+
   @media (prefers-reduced-motion: reduce) {
     .hv-bg, .hv-stage { animation: none; }
   }

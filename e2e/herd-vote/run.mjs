@@ -64,7 +64,7 @@ const started = Date.now()
 try {
   const [hostSession, outsider] = await Promise.all([user('host'), user('outsider')])
   const [host, jana, peto] = await Promise.all([
-    open('moderátor', { viewport: { width: 1280, height: 800 } }, hostSession),
+    open('moderátor', process.env.HV_HOST_PHONE ? phone : { viewport: { width: 1280, height: 800 } }, hostSession),
     open('Jana', phone),
     open('Peťo', phone),
   ])
@@ -108,6 +108,7 @@ try {
   console.log('Nastavenie')
   await click(host, /Všetci sú tu/)
   await see(host, 'Vyber kategórie')
+  assert.equal(await host.page.evaluate(() => window.scrollY), 0, 'nová obrazovka má začínať hore')
   assert.equal(await host.page.getByText('Prázdna kategória').count(), 0)
   assert.equal(await host.page.getByText('Malá kategória').count(), 0)
   ok('kategórie bez dosť otázok sa neponúkajú')
