@@ -39,6 +39,9 @@ export async function POST(req: NextRequest) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session
 
+    // Dokončená objednávka ešte neznamená prijaté peniaze.
+    if (session.payment_status === 'unpaid') return NextResponse.json({ received: true })
+
     const userId = session.metadata?.user_id
     const productSlug = session.metadata?.product_slug as ProductSlug | undefined
 

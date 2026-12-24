@@ -1,0 +1,33 @@
+# Lokálny Supabase len pre skúšku Herd Vote. S produkciou nemá nič spoločné.
+project_id = "herdvote-local"
+
+[api]
+port = 55321
+schemas = ["public"]
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3100"
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = false
+[local_smtp]
+enabled = false
+[storage]
+enabled = false
+[edge_runtime]
+enabled = false
+[analytics]
+enabled = false

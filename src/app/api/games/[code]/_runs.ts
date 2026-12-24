@@ -43,14 +43,7 @@ export function isUsageStorageUnavailable(error: unknown): boolean {
   return isPostgrestError(error) && isMissingRelationError(error, 'herd_question_usage')
 }
 
-export function isRandomQuestionRpcUnavailable(error: unknown): boolean {
-  return isPostgrestError(error) && (
-    error.code === '42883' || // function does not exist
-    messageIncludes(error, 'random_herd_questions')
-  )
-}
-
-export async function getActiveRun(
+async function getActiveRun(
   client: ServiceClient,
 
   gameCode: string,
@@ -125,69 +118,4 @@ export async function ensureActiveRun(
   if (!data) return { ...FALLBACK_RUN }
 
   return data as RunRecord
-}
-
-export async function archiveActiveRunAndStartNext(
-
-  client: ServiceClient,
-
-  gameCode: string,
-  ownerId: string
-): Promise<{ previous: RunRecord | null; run: RunRecord }> {
-  const active = await getActiveRun(client, gameCode, ownerId)
-
-  let nextNumber = 1
-
-  if (active && active.id) {
-
-    nextNumber = (active.run_number || 0) + 1
-    const { error: archiveErr } = await client
-      .from('herd_game_runs')
-      .update({ status: 'archived', ended_at: new Date().toISOString() })
-      .eq('id', active.id)
-
-    if (archiveErr) {
-      if (!isRunStorageUnavailable(archiveErr)) throw archiveErr
-      return { previous: null, run: { ...FALLBACK_RUN } }
-    }
-  } else {
-    const { data: last, error: lastErr } = await client
-
-      .from('herd_game_runs')
-      .select('run_number')
-      .eq('game_code', gameCode)
-      .eq('owner_id', ownerId)
-      .order('run_number', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-
-    if (lastErr) {
-      if (isRunStorageUnavailable(lastErr)) {
-        return { previous: null, run: { ...FALLBACK_RUN } }
-      }
-      throw lastErr
-    }
-
-    nextNumber = typeof last?.run_number === 'number' ? last.run_number + 1 : 1
-  }
-
-  const { data, error } = await client
-    .from('herd_game_runs')
-    .insert({
-      game_code: gameCode,
-      owner_id: ownerId,
-      run_number: nextNumber,
-      status: 'active',
-    })
-    .select('id, run_number, status')
-    .single()
-
-  if (error) {
-    if (isRunStorageUnavailable(error)) return { previous: null, run: { ...FALLBACK_RUN } }
-    throw error
-  }
-  if (!data) return { previous: null, run: { ...FALLBACK_RUN } }
-
-
-  return { previous: active ?? null, run: data as RunRecord }
 }

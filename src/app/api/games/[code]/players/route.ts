@@ -1,112 +1,54 @@
-﻿// PATH: src/app/api/games/[code]/players/route.ts
+// Vstup hráča do hry (bez registrácie) a návrat pod tým istým menom cez kód.
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { fail, publish, readBody, type RouteContext } from '../../_host'
+import { isPlayerPin, playerPin, playerToken } from '../../_token'
 import { supabaseServer } from '@/integrations/supabase/server'
-import { RealtimeServer } from '@/lib/realtime/server'
+import { joinDecision, nameKey, normalizeCode, normalizeName } from '@/lib/herdvote/rules'
 
 export const dynamic = 'force-dynamic'
 
-// GET – vráti zoznam hráčov v hre
-export async function GET(_req: NextRequest, context: any) {
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ players: [] })
-  }
+export async function POST(req: Request, context: RouteContext) {
+  const code = normalizeCode((await context.params).code)
+  const body = await readBody(req)
+  const name = normalizeName(body.name)
+  if (!name) return fail('NAME_REQUIRED')
 
-  const supabase = supabaseServer()
+  try {
+    const s = supabaseServer()
+    const [game, roster] = await Promise.all([
+      s.from('herd_games').select('phase, lobby_locked').eq('code', code).maybeSingle(),
+      s.from('herd_players').select('id, name').eq('game_code', code),
+    ])
+    if (game.error || roster.error) throw game.error ?? roster.error
+    if (!game.data) return fail('GAME_NOT_FOUND', 404)
 
-  const { data: players } = await supabase
-    .from('herd_players')
-    .select('id, name, score, joined_at')
-    .eq('game_code', gameCode)
-    .order('joined_at', { ascending: true })
+    const enter = (p: { id: string; name: string }) =>
+      NextResponse.json({ playerId: p.id, name: p.name, token: playerToken(code, p.id), pin: playerPin(code, p.id) })
 
-  return NextResponse.json({ players: players || [] })
-}
-
-// POST – pripojí hráča do hry
-export async function POST(req: NextRequest, context: any) {
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ error: 'Invalid game code' }, { status: 400 })
-  }
-
-  const body = await req.json().catch(() => ({})) as { name?: string }
-  const playerName = String(body.name || '').trim()
-  if (!playerName) {
-    return NextResponse.json({ error: 'Player name is required' }, { status: 400 })
-  }
-
-  const supabase = supabaseServer()
-
-  // Check if game exists and lobby is open
-  const { data: game } = await supabase
-    .from('herd_games')
-    .select('id, phase, lobby_locked')
-    .eq('code', gameCode)
-    .single()
-
-  if (!game) {
-    return NextResponse.json({ error: 'Game not found' }, { status: 404 })
-  }
-
-  // Reconnect: a player with this exact name already exists in this game →
-  // hand back their existing row (score intact). Works in ANY phase, so a
-  // player who lost their session can rejoin mid-game by re-entering the name.
-  const { data: existing } = await supabase
-    .from('herd_players')
-    .select('id, name, score')
-    .eq('game_code', gameCode)
-    .eq('name', playerName)
-    .maybeSingle()
-
-  if (existing) {
-    // In the lobby, a name clash is a real clash — ask for a different name.
-    // Once the game has started, the same name means "let me back in".
-    if (game.phase === 'lobby') {
-      return NextResponse.json({ error: 'Player name already taken' }, { status: 400 })
+    const players = roster.data ?? []
+    const existing = players.find((p) => nameKey(p.name) === nameKey(name))
+    if (existing) {
+      // Meno pozná každý, preto na návrat nestačí. Treba aj kód od moderátora.
+      if (!body.pin) return fail('NAME_TAKEN', 409)
+      return isPlayerPin(code, existing.id, body.pin) ? enter(existing) : fail('WRONG_PIN', 403)
     }
-    return NextResponse.json({
-      playerId: existing.id,
-      name: existing.name,
-      score: existing.score ?? 0,
-      reconnected: true,
-    })
+    if (body.pin) return fail('WRONG_PIN', 403)
+
+    const decision = joinDecision(game.data, players.length)
+    if (decision !== 'ok') return fail(decision, 409)
+
+    const { data: player, error } = await s
+      .from('herd_players')
+      .insert({ game_code: code, name, score: 0 })
+      .select('id, name')
+      .single()
+    if (error?.code === '23505') return fail('NAME_TAKEN', 409)
+    if (error) throw error
+
+    await publish(code, { type: 'player:joined' })
+    return enter(player as { id: string; name: string })
+  } catch (err) {
+    console.error('[herd-vote] join', err)
+    return fail('SERVER', 500)
   }
-
-  // A brand-new player can only join while the lobby is open.
-  const canJoinInCurrentPhase = game.phase === 'lobby' || game.phase === 'round_setup'
-  if (game.lobby_locked || !canJoinInCurrentPhase) {
-    return NextResponse.json({ error: 'Lobby is closed' }, { status: 400 })
-  }
-
-  // Add player to game
-  const { data: player, error } = await supabase
-    .from('herd_players')
-    .insert({
-      game_code: gameCode,
-      name: playerName,
-      score: 0
-    })
-    .select()
-    .single()
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  // Broadcast player joined event
-  await RealtimeServer.publish(`herd-game-${gameCode.toLowerCase()}`, {
-    type: 'player:joined',
-    code: gameCode,
-    player: { id: player.id, name: player.name, score: player.score },
-    at: Date.now()
-  })
-
-  return NextResponse.json({
-    success: true,
-    playerId: player.id,
-    name: player.name,
-    score: player.score
-  })
 }

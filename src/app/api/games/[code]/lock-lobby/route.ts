@@ -1,34 +1,28 @@
-﻿import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { getSession } from '@/app/api/games/_session'
-import { supabaseServer } from '@/integrations/supabase/server'
-import { RealtimeServer } from '@/lib/realtime/server'
+// Zavrie vstup do hry, alebo ho ({ locked: false }) znova otvorí pre oneskorencov.
+import { NextResponse } from 'next/server'
+import { fail, hostRoute, publish } from '../../_host'
 
 export const dynamic = 'force-dynamic'
 
-export async function POST(_req: NextRequest, context: any) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ error: 'Invalid route' }, { status: 400 })
+export const POST = hostRoute(async ({ s, code, game }, body) => {
+  if (game.phase === 'final') return fail('GAME_OVER', 409)
+  const locked = body.locked !== false
+  const leavingLobby = game.phase === 'lobby' && locked
+
+  if (leavingLobby) {
+    const { count, error } = await s
+      .from('herd_players')
+      .select('id', { count: 'exact', head: true })
+      .eq('game_code', code)
+    if (error) throw error
+    if (!count) return fail('NO_PLAYERS', 409)
   }
-  const s = supabaseServer() // service role — bypasses RLS
 
   const { error } = await s
     .from('herd_games')
-    .update({ lobby_locked: true, phase: 'config' })
-    .eq('code', gameCode)
-    .eq('owner_id', session.user.id)
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
-
-  // Broadcast lobby locked event
-  await RealtimeServer.publish(`herd-game-${gameCode.toLowerCase()}`, {
-    type: 'lobby:locked',
-    code: gameCode,
-    at: Date.now()
-  })
-
-  return NextResponse.json({ success: true, phase: 'config' })
-}
+    .update({ lobby_locked: locked, ...(leavingLobby ? { phase: 'config' } : {}) })
+    .eq('code', code)
+  if (error) throw error
+  await publish(code, { type: 'game:changed' })
+  return NextResponse.json({ ok: true })
+})

@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
@@ -11,6 +11,8 @@ export default function HerdVoteUpgradePage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
+  const [cancelled, setCancelled] = useState(false)
+  useEffect(() => { setCancelled(new URLSearchParams(window.location.search).get('payment') === 'cancelled') }, [])
 
   const startCheckout = async () => {
     if (!user) {
@@ -29,11 +31,11 @@ export default function HerdVoteUpgradePage() {
       if (data.url) {
         window.location.href = data.url
       } else {
-        setErr(data.error ?? 'Niečo sa pokazilo')
+        setErr('Platbu sa teraz nepodarilo otvoriť. Nič sme ti nestrhli, skús to o chvíľu znova.')
         setLoading(false)
       }
     } catch {
-      setErr('Chyba spojenia')
+      setErr('Nepodarilo sa spojiť so serverom. Skontroluj internet a skús to znova.')
       setLoading(false)
     }
   }
@@ -49,7 +51,7 @@ export default function HerdVoteUpgradePage() {
           </div>
           <h1 className="text-3xl font-black text-white">Získaj prístup</h1>
           <p className="hv-text-muted text-sm">
-            Jednorázová platba — hra navždy.
+            Jednorazová platba — hra navždy.
           </p>
         </div>
 
@@ -57,10 +59,10 @@ export default function HerdVoteUpgradePage() {
         <div className="hv-card-glow p-8 space-y-6">
           <div className="text-center space-y-1">
             <div className="text-5xl font-black text-white">9 €</div>
-            <div className="text-sm text-white/40">jednorazovo · bez predplatného</div>
+            <div className="text-sm text-white/75">jednorazovo · bez predplatného</div>
           </div>
 
-          <ul className="space-y-3 text-sm text-white/70">
+          <ul className="space-y-3 text-sm text-white/90">
             {[
               '🎮 Neobmedzené hry ako moderátor',
               '👥 Až 50 hráčov v jednej hre',
@@ -74,8 +76,11 @@ export default function HerdVoteUpgradePage() {
             ))}
           </ul>
 
+          {cancelled && !err && (
+            <p role="status" className="text-center text-sm text-white/85">Platba bola zrušená, nič sme ti nestrhli.</p>
+          )}
           {err && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2 text-red-300 text-sm text-center">
+            <div role="alert" className="rounded-xl border border-red-400/50 bg-red-950/80 px-4 py-2 text-sm text-red-100 text-center">
               {err}
             </div>
           )}
@@ -93,14 +98,14 @@ export default function HerdVoteUpgradePage() {
             ) : user ? '💳 Kúpiť prístup — 9 €' : '🔐 Prihlásiť sa a kúpiť'}
           </button>
 
-          <p className="text-xs text-white/30 text-center">
+          <p className="text-xs text-white/70 text-center">
             Platba cez Stripe · Karta, Apple Pay, Google Pay
           </p>
         </div>
 
         <div className="text-center">
           <Link href={`/${lang}/herd-vote`}
-            className="text-xs text-white/30 hover:text-white/60 transition-colors">
+            className="text-xs text-white/70 hover:text-white/60 transition-colors">
             ← Späť na Herd Vote
           </Link>
         </div>

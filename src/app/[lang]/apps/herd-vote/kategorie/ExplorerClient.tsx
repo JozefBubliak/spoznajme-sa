@@ -14,12 +14,12 @@ export default function ExplorerClient({ lang }: { lang: string }) {
       .then(async response => {
         const data = await response.json()
         if (!response.ok) {
-          throw new Error(data?._error || data?.error || 'Nepodarilo sa načítať kategórie.')
+          throw new Error()
         }
         setCategories(Array.isArray(data.categories) ? data.categories : [])
       })
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Nepodarilo sa načítať kategórie.')
+      .catch(() => {
+        setError('Skontroluj internet a skús stránku obnoviť.')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -29,10 +29,7 @@ export default function ExplorerClient({ lang }: { lang: string }) {
       <div className="min-h-screen bg-[#f5f3f0] px-6 py-12">
         <div className="mx-auto max-w-3xl space-y-4 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#b0a89e]">Herd Vote</p>
-          <h1 className="text-3xl font-semibold text-[#1a1814]">Načítavam živý prehľad kategórií…</h1>
-          <p className="text-sm text-[#7a7268]">
-            Beriem dáta priamo z kategórií pripravených pre quiz a Herd Vote flow.
-          </p>
+          <h1 className="text-3xl font-semibold text-[#1a1814]">Načítavam kategórie…</h1>
         </div>
       </div>
     )
@@ -47,16 +44,10 @@ export default function ExplorerClient({ lang }: { lang: string }) {
           <p className="mt-3 text-sm leading-relaxed text-[#7a7268]">{error}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              href={`/${lang}/apps/herd-vote`}
+              href={`/${lang}/herd-vote`}
               className="rounded-xl border border-[#e2ddd8] px-5 py-3 text-sm font-medium text-[#1a1814] transition hover:border-[#c8c0b8]"
             >
               Späť na Herd Vote
-            </Link>
-            <Link
-              href={`/${lang}/apps/herd-vote/admin`}
-              className="rounded-xl bg-[#1a1814] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Otvoriť administráciu
             </Link>
           </div>
         </div>
@@ -69,8 +60,8 @@ export default function ExplorerClient({ lang }: { lang: string }) {
       categories={categories}
       maxSelect={0}
       mode="explorer"
-      title="Živý prehľad kategórií pre Herd Vote"
-      description="Sem smeruje finálny kategóriový mapping z dokumentácie. Vidíš tu reálne aktívne kategórie z databázy, ich skupiny aj pripravenosť otázok, bez potreby spúšťať lobby."
+      title="Kategórie otázok v Herd Vote"
+      description="Z týchto kategórií si moderátor vyberá kolá. Pri každej vidíš, koľko otázok v nej je."
     />
   )
 }

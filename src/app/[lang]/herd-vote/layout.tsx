@@ -22,7 +22,7 @@ function HerdVoteNav({ lang }: { lang: string }) {
             <span className="font-mono tracking-widest text-xs">HERD VOTE</span>
           </Link>
           <Link href={`/${lang}/herd-vote`}
-            className="text-xs text-white/40 hover:text-white/70 transition-colors">
+            className="text-xs text-white/80 hover:text-white/70 transition-colors">
             ← Odísť z hry
           </Link>
         </div>
@@ -45,16 +45,16 @@ function HerdVoteNav({ lang }: { lang: string }) {
         {/* Nav links */}
         <nav className="hidden sm:flex items-center gap-5 text-xs font-semibold uppercase tracking-widest">
           <Link href={`/${lang}/herd-vote`}
-            className="text-white/50 hover:text-white transition-colors">
+            className="text-white/80 hover:text-white transition-colors">
             Hra
           </Link>
           <Link href={`/${lang}/herd-vote/kategorie`}
-            className="text-white/50 hover:text-white transition-colors">
+            className="text-white/80 hover:text-white transition-colors">
             Kategórie
           </Link>
           <Link href={`/${lang}/b2b`}
-            className="text-white/50 hover:text-white transition-colors">
-            Firmy & školy
+            className="text-white/80 hover:text-white transition-colors">
+            Firmy a školy
           </Link>
         </nav>
 
@@ -62,17 +62,17 @@ function HerdVoteNav({ lang }: { lang: string }) {
         <div className="flex items-center gap-3 shrink-0">
           {user ? (
             <>
-              <span className="hidden md:block text-xs text-white/30 truncate max-w-[140px]">
+              <span className="hidden md:block text-xs text-white/70 truncate max-w-[140px]">
                 {user.email}
               </span>
               <button onClick={signOut}
-                className="text-xs text-white/40 hover:text-white/70 transition-colors">
+                className="text-xs text-white/80 hover:text-white/70 transition-colors">
                 Odhlásiť
               </button>
             </>
           ) : (
             <Link href={`/auth?next=/${lang}/herd-vote/lobby`}
-              className="text-xs text-white/50 hover:text-white transition-colors">
+              className="text-xs text-white/80 hover:text-white transition-colors">
               Prihlásiť sa
             </Link>
           )}

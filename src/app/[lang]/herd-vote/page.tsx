@@ -14,7 +14,7 @@ export default async function HerdVoteHubPage({ params }: P) {
   const stats = [
     { value: '23', label: 'kategórií' },
     { value: '2 600+', label: 'otázok' },
-    { value: '4–20', label: 'hráčov' },
+    { value: '2–50', label: 'hráčov' },
     { value: '0', label: 'inštalácií' },
   ]
 
@@ -72,7 +72,7 @@ export default async function HerdVoteHubPage({ params }: P) {
           {stats.map(s => (
             <div key={s.label} className="text-center">
               <div className="text-2xl md:text-3xl font-black text-white tabular-nums">{s.value}</div>
-              <div className="text-[0.65rem] md:text-xs uppercase tracking-widest text-white/50 mt-0.5">{s.label}</div>
+              <div className="text-[0.65rem] md:text-xs uppercase tracking-widest text-white/80 mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -90,7 +90,7 @@ export default async function HerdVoteHubPage({ params }: P) {
                 {s.n}
               </div>
               <h3 className="font-bold text-white text-sm">{s.title}</h3>
-              <p className="text-xs text-white/55 leading-relaxed">{s.desc}</p>
+              <p className="text-xs text-white/80 leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -101,7 +101,7 @@ export default async function HerdVoteHubPage({ params }: P) {
         <div className="flex items-end justify-between mb-6 gap-4">
           <div>
             <h2 className="text-xs font-black text-white/60 uppercase tracking-[0.25em]">Kategórie</h2>
-            <p className="text-white/45 text-sm mt-1">Vyber si sadu na každé kolo. Otázky sa v hre neopakujú.</p>
+            <p className="text-white/80 text-sm mt-1">Vyber si sadu na každé kolo. Otázky sa v hre neopakujú.</p>
           </div>
           <Link href={`/${lang}/herd-vote/kategorie`}
             className="shrink-0 text-xs font-bold text-purple-300 hover:text-purple-200 transition-colors whitespace-nowrap">
@@ -128,7 +128,7 @@ export default async function HerdVoteHubPage({ params }: P) {
             <div key={a.title} className="hv-card p-5 space-y-2">
               <div className="text-2xl">{a.icon}</div>
               <h3 className="font-bold text-white text-sm">{a.title}</h3>
-              <p className="text-xs text-white/50 leading-relaxed">{a.desc}</p>
+              <p className="text-xs text-white/80 leading-relaxed">{a.desc}</p>
             </div>
           ))}
         </div>
@@ -139,14 +139,14 @@ export default async function HerdVoteHubPage({ params }: P) {
         <div className="hv-card-glow p-8 md:p-10 space-y-4">
           <div className="text-4xl">🚀</div>
           <h2 className="text-2xl md:text-3xl font-black text-white">Pripravený hrať?</h2>
-          <p className="text-sm text-white/55">
-            Nič sa neinštaluje. Nič sa neplatí za skúšku. Otvor lobby a pošli link.
+          <p className="text-sm text-white/80">
+            Nič sa neinštaluje a hráči nepotrebujú účet. Otvor hru a pošli odkaz.
           </p>
           <Link
             href={`/${lang}/herd-vote/lobby`}
             className="hv-btn-primary w-full py-4 text-base font-black rounded-2xl block text-center"
           >
-            Vytvoriť hru zadarmo →
+            Vytvoriť hru →
           </Link>
         </div>
       </section>

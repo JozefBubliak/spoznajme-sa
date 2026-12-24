@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import AccessGate from '@/components/AccessGate'
+import { errorMessage } from '@/lib/herdvote/messages'
+import { plural } from '@/lib/herdvote/rules'
 
 type Game = { code: string; phase: string; playerCount: number }
 
@@ -30,22 +32,22 @@ function LobbyContent({ lang }: { lang: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       })
-      const d = await r.json()
+      const d = await r.json().catch(() => ({}))
       if (r.ok && d.gameCode) {
         router.push(`/${lang}/herd-vote/play/${d.gameCode}`)
       } else {
-        setErr(d.error ?? 'Chyba pri vytváraní hry')
+        setErr(errorMessage(d.error))
         setCreating(false)
       }
     } catch {
-      setErr('Chyba spojenia')
+      setErr(errorMessage('NETWORK'))
       setCreating(false)
     }
   }
 
   const phaseLabel = (p: string) => ({
     lobby: '👥 Čaká na hráčov',
-    config: '⚙ Nastavenie',
+    config: '⚙ Výber kategórií',
     round_setup: '⚙ Nastavenie kôl',
     playing: '▶ Prebieha',
     final: '🏁 Skončená',
@@ -62,13 +64,13 @@ function LobbyContent({ lang }: { lang: string }) {
           </div>
           <div>
             <h1 className="text-2xl font-black text-white">Nová hra</h1>
-            <p className="text-sm text-white/50 mt-1">
+            <p className="text-sm text-white/80 mt-1">
               Ty si moderátor. Vytvor hru, ukáž hráčom QR kód a riaď priebeh.
             </p>
           </div>
 
           {err && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2 text-red-300 text-sm">
+            <div role="alert" className="rounded-xl border border-red-400/50 bg-red-950/80 px-4 py-2 text-sm text-red-100">
               {err}
             </div>
           )}
@@ -90,13 +92,13 @@ function LobbyContent({ lang }: { lang: string }) {
         {/* ACTIVE GAMES — resume */}
         {games.length > 0 && (
           <section className="space-y-3">
-            <h3 className="text-xs text-white/40 uppercase tracking-widest font-semibold px-1">
+            <h3 className="text-xs text-white/80 uppercase tracking-widest font-semibold px-1">
               Moje aktívne hry
             </h3>
             {games.map(g => (
-              <div
+              <Link
                 key={g.code}
-                onClick={() => router.push(`/${lang}/herd-vote/play/${g.code}`)}
+                href={`/${lang}/herd-vote/play/${g.code}`}
                 className="hv-card p-4 flex items-center gap-4 cursor-pointer hover:border-purple-500/30 transition-all"
               >
                 <div className="flex-1 min-w-0">
@@ -107,19 +109,19 @@ function LobbyContent({ lang }: { lang: string }) {
                     <span className="hv-badge text-[0.65rem] border border-purple-500/30 bg-purple-500/10 text-purple-300">
                       {phaseLabel(g.phase)}
                     </span>
-                    <span className="hv-text-dim text-xs">· {g.playerCount} hráčov</span>
+                    <span className="hv-text-dim text-xs">· {plural(g.playerCount, 'hráč', 'hráči', 'hráčov')}</span>
                   </div>
                 </div>
                 <span className="hv-btn-secondary px-3 py-1.5 text-xs">Otvoriť →</span>
-              </div>
+              </Link>
             ))}
           </section>
         )}
 
         {/* Player? not here */}
-        <p className="text-center text-xs text-white/35">
+        <p className="text-center text-xs text-white/85">
           Chceš sa len pripojiť ako hráč?{' '}
-          <Link href={`/${lang}/herd-vote`} className="text-purple-300/80 hover:text-purple-200 underline underline-offset-2">
+          <Link href={`/${lang}/herd-vote`} className="text-white hover:text-purple-200 underline underline-offset-2">
             Zadaj kód hry
           </Link>
         </p>

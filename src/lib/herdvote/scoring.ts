@@ -1,6 +1,8 @@
 // src/lib/herdvote/scoring.ts
 
-import type { ScoringClassic, ScoringPodium, PlayerAnswer, Question } from './store'
+import type { ScoringClassic, ScoringPodium, PlayerAnswer } from './store'
+
+type Letter = 'A' | 'B' | 'C' | 'D'
 
 export interface ScoreContext {
   /** Everyone in the game, so non-answerers still get the "none" points. */
@@ -39,7 +41,7 @@ export function calculateClassicScore(
 export function calculatePodiumScore(
   scoring: ScoringPodium,
   playerAnswers: PlayerAnswer[],
-  question: Question,
+  correctAnswer: Letter,
   playerId: string
 ): number {
   const playerAnswer = playerAnswers.find(a => a.playerId === playerId)
@@ -48,13 +50,13 @@ export function calculatePodiumScore(
     return scoring.none
   }
 
-  if (playerAnswer.answer !== question.correct_answer) {
+  if (playerAnswer.answer !== correctAnswer) {
     return scoring.incorrect
   }
 
   // Correct answer - calculate podium position based on response time
   const correctAnswers = playerAnswers
-    .filter(a => a.answer === question.correct_answer)
+    .filter(a => a.answer === correctAnswer)
     .sort((a, b) => a.ts - b.ts) // earliest first
 
   const position = correctAnswers.findIndex(a => a.playerId === playerId)
@@ -64,12 +66,12 @@ export function calculatePodiumScore(
   }
 
   // Beyond podium tiers, give base correct points (last tier)
-  return scoring.tiers[scoring.tiers.length - 1] || 0
+  return scoring.tiers[scoring.tiers.length - 1] ?? 0
 }
 
 export function calculateRoundScores(
   answers: PlayerAnswer[],
-  question: Question,
+  correctAnswer: Letter,
   roundId: string,
   qIndex: number,
   scoring: ScoringClassic | ScoringPodium,
@@ -86,8 +88,8 @@ export function calculateRoundScores(
   for (const playerId of playerIds) {
     if (scoring.mode === 'classic') {
       const pa = roundAnswers.find(a => a.playerId === playerId)
-      let pts = calculateClassicScore(scoring, pa?.answer ?? null, question.correct_answer)
-      const isCorrect = !!pa && pa.answer === question.correct_answer
+      let pts = calculateClassicScore(scoring, pa?.answer ?? null, correctAnswer)
+      const isCorrect = !!pa && pa.answer === correctAnswer
       if (isCorrect) {
         if (scoring.speedBonus && scoring.speedBonus > 0) {
           pts += Math.round(scoring.speedBonus * remainingFraction(pa!.ts, ctx.deadlineMs, ctx.durationMs))
@@ -96,16 +98,9 @@ export function calculateRoundScores(
       }
       scores[playerId] = pts
     } else {
-      scores[playerId] = calculatePodiumScore(scoring, roundAnswers, question, playerId)
+      scores[playerId] = calculatePodiumScore(scoring, roundAnswers, correctAnswer, playerId)
     }
   }
 
   return scores
-}
-
-export function mapFromGameScoringMode(mode: string): ScoringClassic | ScoringPodium {
-  if (mode === 'weighted') {
-    return { mode: 'podium', tiers: [5, 3, 1], incorrect: 0, none: 0 }
-  }
-  return { mode: 'classic', correct: 1, incorrect: 0, none: 0, speedBonus: 0 }
 }
