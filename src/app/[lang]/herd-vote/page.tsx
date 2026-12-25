@@ -14,7 +14,7 @@ export default async function HerdVoteHubPage({ params }: P) {
   if (!SUPPORTED_LOCALES.includes(lang as Locale)) notFound()
 
   const t = herdTexts(lang)
-  const stats = ['23', '2600+', '2–50', '0'].map((value, i) => ({ value, label: t.stats[i] }))
+  const stats = ['20+', '2600+', '2–50', '0'].map((value, i) => ({ value, label: t.stats[i] }))
   const steps = t.steps.map(([title, desc], i) => ({ n: String(i + 1), title, desc }))
   const categories = ['🎬', '🐾', '🪐', '🎨', '⚽', '🏛️', '💬', '🤯', '🇸🇰', '🧠', '💻', '🎯'].map((icon, i) => ({ icon, name: t.categories[i] }))
   const audiences = ['👨‍👩‍👦', '👫', '💼', '🏫'].map((icon, i) => ({ icon, title: t.audiences[i][0], desc: t.audiences[i][1] }))

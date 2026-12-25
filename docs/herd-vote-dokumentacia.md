@@ -85,6 +85,8 @@ Merané v prehliadači (24. 12. 2026, 2 otázky v bežnom tempe, asi 85 s): hrá
 1. Over v databáze, že existuje tabuľka `user_entitlements` (migrácia `20260525_user_entitlements.sql`), a vypni testovací režim.
 2. Nasaď kód.
 3. Hneď potom spusti `20261224_herd_vote_hardening.sql`.
+4. Nové otázky pridá `20261225_herd_vote_otazky.sql` (25 kategórií po 20 otázok). Poradie nerozhoduje, dá sa spustiť opakovane.
+   Zdroj otázok je `scripts/herd-vote/otazky/*.txt`, migráciu z neho vyrobí `node scripts/herd-vote/otazky-do-sql.mjs`.
 
 ## Testy
 

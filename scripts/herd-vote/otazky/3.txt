@@ -1,0 +1,109 @@
+# Hokej
+Koľko hráčov jedného tímu je bežne na ľade vrátane brankára?|6|5|7|11|Pri power play má súper o hráča menej.
+Koľko tretín má hokejový zápas?|3|2|4|5|Každá trvá 20 minút čistého času.
+V ktorom roku vyhralo Slovensko majstrovstvá sveta v hokeji?|2002|2000|2004|2012|Turnaj sa hral vo Švédsku.
+Kto strelil rozhodujúci gól vo finále majstrovstiev sveta 2002 pre Slovensko?|Peter Bondra|Miroslav Šatan|Žigmund Pálffy|Ľubomír Višňovský|Padol necelé dve minúty pred koncom, Slovensko porazilo Rusko 4 : 3.
+Ako sa volá trofej pre víťaza NHL?|Stanleyho pohár|Gagarinov pohár|Hartova trofej|Spenglerov pohár|Každý víťazný hráč s ním môže stráviť deň.
+Ktorý obranca z Trenčína meria 206 centimetrov?|Zdeno Chára|Marián Hossa|Andrej Sekera|Róbert Švehla|S Bostonom vyhral v roku 2011 Stanleyho pohár.
+Z čoho je hokejový puk?|Z tvrdej gumy|Z dreva|Z kovu|Z plastu|Pred zápasom sa puky chladia, aby menej skákali.
+Ktorý hráč má prezývku „The Great One“?|Wayne Gretzky|Mario Lemieux|Gordie Howe|Jaromír Jágr|Jeho číslo 99 už v NHL nikto nesmie nosiť.
+Akú medailu získalo Slovensko v hokeji na olympiáde v Pekingu 2022?|Bronzovú|Zlatú|Striebornú|Žiadnu|Bola to prvá olympijská hokejová medaila Slovenska.
+Kto bol najlepším strelcom turnaja na olympiáde 2022?|Juraj Slafkovský|Šimon Nemec|Samuel Knažko|Peter Cehlárik|Mal 17 rokov a dal sedem gólov.
+Koľko minút trvá menší trest?|2|5|10|1|Skončí sa skôr, ak súper v presilovke skóruje.
+Ktorý Slovák vyhral Stanleyho pohár trikrát s Chicagom?|Marián Hossa|Marián Gáborík|Zdeno Chára|Pavol Demitra|Hossa je aj v Sieni slávy.
+Z ktorej krajiny je Jaromír Jágr?|Česko|Slovensko|Rusko|Švédsko|Číslo 68 nosil na pamiatku roku 1968.
+Čo je zakázané uvoľnenie?|Vystrelenie puku cez dve hrubé čiary|Hra vysokou hokejkou|Vstup do pásma pred pukom|Strela korčuľou|Po ňom sa vhadzuje v pásme vinníka.
+Ako sa volá stroj na úpravu ľadu, podľa jeho vynálezcu?|Zamboni|Ferrari|Peroni|Rossini|Frank Zamboni ho zostrojil v roku 1949.
+Ktorá krajina sa považuje za kolísku moderného hokeja?|Kanada|USA|Rusko|Švédsko|Prvý organizovaný halový zápas sa hral v Montreali v roku 1875.
+Ako sa volá herná situácia, keď má tím viac hráčov než súper?|Presilovka|Oslabenie|Ofsajd|Buly|Môže to byť aj päť proti trom.
+Ktorý zo slovenských útočníkov bol draftovaný ako jednotka v roku 2022?|Juraj Slafkovský|Šimon Nemec|Dalibor Dvorský|Filip Mešár|Hneď druhý v poradí bol ďalší Slovák, Šimon Nemec.
+Koľko bránok spolu stojí na ľade?|2|1|4|3|Bránka je široká 183 a vysoká 122 centimetrov.
+Ako sa začína hra po každom prerušení?|Vhadzovaním|Rohom|Výkopom|Voľným hodom|Slangovo sa mu hovorí buly.
+
+# Olympijské hry
+Koľko kruhov je v olympijskom znaku?|5|4|6|7|Predstavujú spojenie piatich častí sveta.
+Kde sa konali prvé novoveké olympijské hry?|Atény|Paríž|Londýn|Rím|Konali sa v roku 1896.
+Kto obnovil olympijské hry?|Pierre de Coubertin|Avery Brundage|Napoleon III.|Jesse Owens|Bol to francúzsky barón a pedagóg.
+Kde zapaľujú olympijský oheň?|V Olympii|V Aténach|V Ríme|V Lausanne|Zapaľujú ho slnečnými lúčmi pomocou zrkadla.
+Kto získal najviac olympijských medailí v histórii?|Michael Phelps|Usain Bolt|Larisa Latyninová|Carl Lewis|Phelps má 28 medailí, z toho 23 zlatých.
+Ako dlhý je maratón?|42,195 km|40 km|45 km|38,5 km|Dĺžka sa ustálila podľa trasy v Londýne 1908.
+Ktorí slovenskí bratia vyhrali zlato na divokej vode trikrát po sebe?|Hochschornerovci|Škantárovci|Velickí|Tóthovci|Pavol a Peter vyhrali v rokoch 2000, 2004 a 2008.
+Ktorá Slovenka získala tri zlaté olympijské medaily v biatlone?|Anastasia Kuzminová|Paulína Fialková|Petra Vlhová|Veronika Velez-Zuzulová|Vyhrala vo Vancouveri, Soči aj Pjongčangu.
+V čom vyhrala Petra Vlhová olympijské zlato v Pekingu 2022?|Slalom|Obrovský slalom|Zjazd|Super-G|Po prvom kole bola až ôsma.
+V akej disciplíne vyhral Matej Tóth zlato v Riu 2016?|Chôdza na 50 km|Maratón|Beh na 10 km|Desaťboj|Bola to prvá atletická zlatá medaila samostatného Slovenska.
+Kto vyhral štyri zlaté medaily v Berlíne 1936?|Jesse Owens|Emil Zátopek|Paavo Nurmi|Bob Beamon|Pokazil tým propagandu nacistického režimu.
+Ktorý atlét vyhral v Helsinkách 1952 päť, desať kilometrov aj maratón?|Emil Zátopek|Paavo Nurmi|Abebe Bikila|Alain Mimoun|Maratón tam bežal prvýkrát v živote.
+Z čoho je v skutočnosti hlavne zlatá olympijská medaila?|Zo striebra|Z čistého zlata|Z medi|Z bronzu|Pozlátenie musí mať aspoň šesť gramov zlata.
+Každých koľko rokov sa konajú letné hry?|4|2|3|5|Pre pandémiu sa hry 2020 konali až v roku 2021.
+V ktorom meste boli letné hry v roku 2012?|Londýn|Peking|Atény|Rio de Janeiro|Londýn hostil hry už tretíkrát.
+Ktoré mesto hostilo letné aj zimné hry ako prvé na svete?|Peking|Paríž|Tokio|Mníchov|Letné boli v roku 2008 a zimné v roku 2022.
+Čo dostávali víťazi v antickej Olympii?|Olivový veniec|Zlatú medailu|Pohár|Meč|Ženy nesmeli súťažiť a vydaté ani pozerať.
+Čo z toho nie je súčasťou moderného päťboja v klasickej podobe?|Lukostreľba|Šerm|Plávanie|Beh|Klasický päťboj tvoril aj jazdecký parkúr a streľba z pištole.
+Akú krajinu reprezentoval bobový tím, ktorý inšpiroval film Kokosy na snehu?|Jamajka|Kuba|Havaj|Haiti|Tím súťažil v Calgary 1988.
+Ktorá krajina ide na otváracom ceremoniáli tradične prvá?|Grécko|Francúzsko|Taliansko|Hostiteľ|Hostiteľská krajina nastupuje posledná.
+
+# Mytológia
+Kto bol najvyšší boh starých Grékov?|Zeus|Poseidón|Hádes|Apolón|Rimania ho volali Jupiter.
+Ktorý hrdina zabil Minotaura?|Théseus|Perzeus|Achilles|Herakles|Z labyrintu sa dostal vďaka Ariadninej niti.
+Čo mala Medúza namiesto vlasov?|Hady|Pavúky|Plamene|Tŕne|Jej pohľad menil ľudí na kameň.
+Kto bol severský boh hromu?|Tór|Odin|Loki|Baldur|Podľa neho je v angličtine pomenovaný štvrtok, Thursday.
+Kde mal Achilles jediné zraniteľné miesto?|Na päte|Na srdci|Na krku|Na chrbte|Dodnes hovoríme o Achillovej päte.
+Ktorý hrdina priletel príliš blízko k slnku?|Ikaros|Daidalos|Faethón|Orfeus|Vosk na krídlach sa roztopil.
+Koľko hláv mal pes Kerberos?|3|2|7|9|Strážil vstup do podsvetia.
+Kto ukradol bohom oheň a dal ho ľuďom?|Prometeus|Sizyfos|Atlas|Tantalos|Orol mu za trest denne vyžieral pečeň.
+Čo musí Sizyfos navždy robiť?|Tlačiť balvan do kopca|Držať nebo|Nosiť vodu v site|Priasť niť|Nebo na pleciach držal Atlas.
+Ktorý egyptský boh má hlavu šakala?|Anubis|Hor|Ra|Sobek|Anubis sprevádzal mŕtvych.
+Kto bola grécka bohyňa lásky?|Afrodita|Aténa|Héra|Artemis|Podľa mýtu sa zrodila z morskej peny.
+Ako sa volá sídlo padlých severských bojovníkov?|Valhala|Asgard|Midgard|Niflheim|Bojovníkov tam privádzajú valkýry.
+Koľko úloh splnil Herakles?|12|7|10|3|Rimania mu hovorili Herkules.
+Čo otvorila Pandora?|Nádobu so zlom|Bránu podsvetia|Knihu osudu|Hrob boha|Na dne zostala nádej.
+Kto bol slovanský boh hromu a blesku?|Perún|Veles|Svarog|Morena|Jeho posvätným stromom bol dub.
+Koho na jar symbolicky pália alebo topia na Slovensku?|Morenu|Vesnu|Ježibabu|Perúna|Morena predstavuje zimu a smrť.
+Akou lesťou dobyli Gréci Tróju?|Dreveným koňom|Podkopom|Prestrojením za kupcov|Zatopením mesta|Nápad mal Odyseus.
+Ktorý boh mal trojzubec a vládol moru?|Poseidón|Hermes|Ares|Hefaistos|Rimania ho volali Neptún.
+Kto ako kráľ premenil dotykom všetko na zlato?|Midas|Krézus|Minos|Priamos|Na zlato sa mu zmenilo aj jedlo.
+Ktorý vták sa podľa mýtu rodí z popola?|Fénix|Gryf|Harpya|Pegas|Pegas je okrídlený kôň.
+
+# Architektúra
+Kto je autorom baziliky Sagrada Família?|Antoni Gaudí|Le Corbusier|Gustave Eiffel|Frank Gehry|Stavať sa začala v roku 1882.
+V ktorom meste stojí Eiffelova veža?|Paríž|Lyon|Brusel|Marseille|Mala stáť len 20 rokov.
+Ako sa volá červený visutý most v San Franciscu?|Golden Gate|Brooklynský most|Tower Bridge|Karlov most|Farba mosta sa volá International Orange.
+Ktorá budova je najvyššia na svete od roku 2010?|Burdž Chalífa|Empire State Building|Taipei 101|Petronas Towers|Meria 828 metrov.
+Prečo sa šikmá veža v Pise naklonila?|Pre mäkké podložie|Pre zemetrasenie|Tak ju navrhli|Pre vojnu|Nakláňať sa začala už počas stavby.
+Aký sloh má lomené oblúky a vysoké okná s vitrážami?|Gotika|Románsky sloh|Barok|Renesancia|Gotická je aj katedrála svätej Alžbety v Košiciach.
+Kto dal postaviť Tádž Mahal?|Šáhdžahán|Akbar|Čingischán|Ašóka|Je to hrobka jeho milovanej manželky.
+Na čo pôvodne slúžilo Koloseum?|Na zápasy gladiátorov|Na korunovácie|Na trh|Na bohoslužby|Pojalo okolo 50 000 divákov.
+Akú prezývku má bratislavský Most SNP?|UFO|Lietajúci had|Kolos|Žirafa|Vo veži mosta je reštaurácia.
+Kto navrhol mohylu Milana Rastislava Štefánika na Bradle?|Dušan Jurkovič|Emil Belluš|Friedrich Weinwurm|Jozef Plečnik|Mohyla bola dokončená v roku 1928.
+V ktorej krajine je Machu Picchu?|Peru|Mexiko|Bolívia|Ekvádor|Inkovia ho postavili v 15. storočí.
+Akú stavbu vytesali do ružovej skaly v Jordánsku?|Petra|Palmyra|Persepolis|Efez|Objavila sa vo filme Indiana Jones a posledná krížová výprava.
+V ktorom meste stojí budova opery v tvare plachiet?|Sydney|Dubaj|Singapur|Oslo|Navrhol ju Dán Jørn Utzon.
+Ktorá katedrála v Paríži horela v roku 2019?|Notre-Dame|Sacré-Cœur|Saint-Denis|Sainte-Chapelle|Znovu ju otvorili v decembri 2024.
+Z čoho Inuiti stavali iglu?|Zo snehových blokov|Z ľadu z jazera|Z kože|Z kameňa|Sneh dobre izoluje, lebo obsahuje veľa vzduchu.
+Ktorý panovník dal postaviť zámok vo Versailles do dnešnej veľkosti?|Ľudovít XIV.|Napoleon|Ľudovít XVI.|František I.|Zrkadlová sieň má 357 zrkadiel.
+Ktorá krajina má najviac pyramíd na svete?|Sudán|Egypt|Mexiko|Peru|Postavili ich vládcovia ríše Kuš, sú však menšie než egyptské.
+V ktorom meste je Hagia Sofia?|Istanbul|Atény|Sofia|Jeruzalem|Bola kostolom, mešitou aj múzeom.
+Ako sa volá typ stĺpa s listami akantu na hlavici?|Korintský|Dórsky|Iónsky|Toskánsky|Dórsky stĺp je najjednoduchší.
+V ktorej obci stojí drevený kostol zapísaný v UNESCO?|Hervartov|Čičmany|Ždiar|Terchová|Na zozname je osem drevených chrámov slovenskej časti Karpát.
+
+# Jazyky sveta
+Ktorý jazyk má najviac rodených hovoriacich?|Mandarínska čínština|Angličtina|Španielčina|Hindčina|Angličtina vedie, až keď sa počítajú aj ľudia, ktorí sa ju naučili.
+Akým jazykom sa hovorí v Brazílii?|Portugalsky|Španielsky|Brazílsky|Taliansky|Brazília má viac hovoriacich po portugalsky než Portugalsko.
+Do ktorej jazykovej skupiny patrí slovenčina?|Západoslovanské jazyky|Južnoslovanské jazyky|Germánske jazyky|Ugrofínske jazyky|Spolu s češtinou, poľštinou a lužickou srbčinou.
+Ktorý jazyk je príbuzný s maďarčinou?|Fínčina|Rumunčina|Slovenčina|Nemčina|Obe patria medzi ugrofínske jazyky.
+Ako sa povie „ďakujem“ po japonsky?|Arigató|Sajonara|Konničiwa|Sumimasen|Sajonara znamená zbohom.
+Ktorý jazyk umelo vytvoril L. L. Zamenhof?|Esperanto|Latinčina|Klingónčina|Interlingua|Prvú učebnicu vydal v roku 1887.
+Akým písmom sa píše ruština?|Cyrilikou|Latinkou|Alfabétou|Hlaholikou|Cyriliku používajú aj Bulhari a Srbi.
+Kto zostavil prvé slovanské písmo, hlaholiku?|Konštantín|Metod|Rastislav|Gorazd|Pred smrťou prijal meno Cyril.
+Kto uzákonil v roku 1843 spisovnú slovenčinu so spolupracovníkmi?|Ľudovít Štúr|Anton Bernolák|Martin Hattala|Ján Kollár|Bernolák prišiel so svojou verziou už v roku 1787.
+Koľko písmen má slovenská abeceda?|46|42|33|26|Je to jedna z najdlhších abecied v Európe.
+Čo znamená talianske slovo „ciao“?|Ahoj|Prosím|Áno|Dobrú chuť|Pôvodne znamenalo „som tvoj otrok“ v benátskom nárečí.
+Z ktorého jazyka pochádza slovo „šach“?|Z perzštiny|Z latinčiny|Z ruštiny|Zo švédčiny|„Šach mat“ sa spája s vetou, že kráľ je bezmocný.
+Koľko pádov má dnešná spisovná slovenčina bez vokatívu?|6|7|4|5|Vokatív prežíva v slovách ako „pane“ alebo „priateľu“.
+Akým smerom sa píše arabčina?|Sprava doľava|Zľava doprava|Zhora nadol|Zdola nahor|Rovnako sa píše aj hebrejčina.
+Ktorý jazyk používajú nepočujúci?|Posunkový jazyk|Morseovku|Braillovo písmo|Esperanto|Každá krajina môže mať vlastný, nie je medzinárodný.
+Akým jazykom sa hovorí v Rakúsku?|Nemecky|Rakúsky|Maďarsky|Francúzsky|Zemiak sa tu volá Erdapfel, v Nemecku Kartoffel.
+Ktorý jazyk bol úradným jazykom Uhorska do 19. storočia?|Latinčina|Nemčina|Slovenčina|Francúzština|Maďarčina ju nahradila v roku 1844.
+Z ktorého jazyka pochádza slovo „jogurt“?|Z turečtiny|Z gréčtiny|Z bulharčiny|Z arabčiny|Súvisí so slovesom, ktoré znamená zahustiť.
+Koľko národných jazykov má Švajčiarsko?|4|2|3|1|Nemčina, francúzština, taliančina a rétorománčina.
+Čo znamená latinské „Carpe diem“?|Uži deň|Poznaj sám seba|Myslím, teda som|Voda života|Výrok pochádza od básnika Horatia.
