@@ -1,78 +1,43 @@
-﻿import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+import { fail, publish, readBody, type RouteContext } from '../../_host'
+import { isPlayerToken } from '../../_token'
 import { supabaseServer } from '@/integrations/supabase/server'
+import { answerDecision, isLetter, isUuid, normalizeCode } from '@/lib/herdvote/rules'
 
 export const dynamic = 'force-dynamic'
 
-export async function POST(req: NextRequest, context: any) {
-  // Use route params — consistent with all other routes, not fragile URL regex
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json(
-      { error: 'Invalid route (missing game code)' },
-      { status: 400 }
-    )
+export async function POST(req: Request, context: RouteContext) {
+  const receivedAt = Date.now()
+  const code = normalizeCode((await context.params).code)
+  const { playerId, token, roundId, qIndex, answer } = await readBody(req)
+  if (!isUuid(playerId) || !isUuid(roundId) || !Number.isInteger(qIndex) || !isLetter(answer)) return fail('BAD_INPUT')
+  if (!isPlayerToken(code, playerId, token)) return fail('BAD_PLAYER', 403)
+
+  try {
+    const s = supabaseServer()
+    const mine = { game_code: code, player_id: playerId, round_id: roundId, q_index: qIndex as number }
+    const [round, existing] = await Promise.all([
+      s.from('herd_rounds').select('status, q_index, timer_deadline').eq('id', roundId).eq('game_code', code).maybeSingle(),
+      s.from('herd_answers').select('answer').match(mine).limit(1),
+    ])
+    if (round.error || existing.error) throw round.error ?? existing.error
+    // Platí prvá odpoveď. Vrátime ju, aby mal hráč na obrazovke to, čo sa naozaj počíta.
+    if (existing.data?.length) return NextResponse.json({ ok: true, answer: existing.data[0].answer })
+
+    const decision = answerDecision(round.data, qIndex as number, receivedAt)
+    if (decision !== 'ok') return fail(decision, 409)
+
+    const { error } = await s.from('herd_answers').insert({ ...mine, answer, answered_at: new Date(receivedAt).toISOString() })
+    if (error && error.code !== '23505') throw error
+
+    const { count } = await s
+      .from('herd_answers')
+      .select('id', { count: 'exact', head: true })
+      .match({ game_code: code, round_id: roundId, q_index: qIndex })
+    await publish(code, { type: 'answer:count', roundId, qIndex: qIndex as number, count: count ?? 0 })
+    return NextResponse.json({ ok: true, answer })
+  } catch (err) {
+    console.error('[herd-vote] answer', err)
+    return fail('SERVER', 500)
   }
-
-  const body = (await req.json().catch(() => ({}))) as {
-    playerId?: string
-    roundId?: string
-    qIndex?: number
-    answer?: 'A' | 'B' | 'C' | 'D' | null
-  }
-
-  const { playerId, roundId, qIndex, answer } = body
-  if (!playerId || !roundId || typeof qIndex !== 'number') {
-    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-  }
-
-  const s = supabaseServer()
-
-  const { data: round } = await s
-    .from('herd_rounds')
-    .select('status, q_index, timer_deadline')
-    .eq('id', roundId)
-    .eq('game_code', gameCode)
-    .maybeSingle()
-
-  if (!round || round.status !== 'running' || (round.q_index || 0) !== qIndex) {
-    return NextResponse.json({ error: 'Round not accepting answers' }, { status: 400 })
-  }
-
-  // Reject answers submitted after timer deadline (1 s grace period for network latency)
-  if (round.timer_deadline) {
-    const deadline = new Date(round.timer_deadline as string).getTime()
-    if (Date.now() > deadline + 1000) {
-      return NextResponse.json({ error: 'Timer expired' }, { status: 400 })
-    }
-  }
-
-  const { data: existing } = await s
-    .from('herd_answers')
-    .select('player_id')
-    .eq('game_code', gameCode)
-    .eq('player_id', playerId)
-    .eq('round_id', roundId)
-    .eq('q_index', qIndex)
-    .maybeSingle()
-
-  if (existing) {
-    return NextResponse.json({ ok: true, ignored: true })
-  }
-
-  const { error } = await s.from('herd_answers').insert({
-    game_code: gameCode,
-    player_id: playerId,
-    round_id: roundId,
-    q_index: qIndex,
-    answer,
-    answered_at: new Date().toISOString(),
-  })
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  return NextResponse.json({ ok: true })
 }
-

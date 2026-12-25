@@ -1,112 +1,116 @@
-﻿// PATH: src/app/api/games/[code]/state/route.ts
-// Comprehensive game state endpoint – polled by both moderator and players.
+// Stav hry pre jednu obrazovku. Správna odpoveď odíde zo servera až po uzamknutí otázky.
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { getSession } from '@/app/api/games/_session'
+import { getSession } from '../../_session'
+import { fail, type GameSettings, type RoundRow, type RouteContext } from '../../_host'
+import { levelOf } from '../../_access'
+import { isPlayerToken, playerPin } from '../../_token'
 import { supabaseServer } from '@/integrations/supabase/server'
+import { EMPTY_STATS, normalizeCode, rankPlayers } from '@/lib/herdvote/rules'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(req: NextRequest, context: any) {
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
+const REVEALED = ['locked', 'results', 'finished']
 
-  const url = new URL(req.url)
-  const playerId = url.searchParams.get('playerId') ?? null
+export async function GET(req: Request, context: RouteContext) {
+  const code = normalizeCode((await context.params).code)
+  const playerId = new URL(req.url).searchParams.get('playerId')
+  // Id hráča je verejné, preto bez tokenu neukážeme jeho odpoveď.
+  const me = playerId && isPlayerToken(code, playerId, req.headers.get('x-herd-token')) ? playerId : null
 
-  // Session is optional – players are anonymous
-  const session = await getSession().catch(() => null)
+  try {
+    const s = supabaseServer()
+    const [session, gameRes, playersRes] = await Promise.all([
+      getSession().catch(() => null),
+      s.from('herd_games')
+        .select('code, phase, total_rounds, active_round_index, lobby_locked, owner_id, settings')
+        .eq('code', code)
+        .maybeSingle(),
+      s.from('herd_players').select('id, name, score').eq('game_code', code).order('joined_at', { ascending: true }),
+    ])
+    if (gameRes.error || playersRes.error) throw gameRes.error ?? playersRes.error
+    const game = gameRes.data
+    if (!game) return fail('GAME_NOT_FOUND', 404)
 
-  // Use service-role client (bypasses RLS for public read)
-  const s = supabaseServer(session?.access_token)
+    const isOwner = !!session?.user && game.owner_id === session.user.id
+    const roster = (playersRes.data ?? []) as { id: string; name: string; score: number }[]
+    const players = rankPlayers(roster)
+    const stats = (game.settings as GameSettings | null)?.stats ?? {}
+    const myPlayer = me ? players.find((p) => p.id === me) ?? null : null
 
-  // ── Game ────────────────────────────────────────────────────────────────
-  const { data: game } = await s
-    .from('herd_games')
-    .select('code, phase, total_rounds, active_round_index, lobby_locked, owner_id, scoring_mode, question_seconds')
-    .eq('code', gameCode)
-    .maybeSingle()
+    const result: Record<string, unknown> = {
+      code: game.code,
+      phase: game.phase ?? 'lobby',
+      lobby_locked: !!game.lobby_locked,
+      total_rounds: game.total_rounds ?? 0,
+      isOwner,
+      playerCount: players.length,
+      players: isOwner ? players.map((p) => ({ ...p, pin: playerPin(code, p.id) })) : players,
+      forPlayer: playerId,
+      myPlayer,
+      myStats: myPlayer ? stats[myPlayer.id] ?? EMPTY_STATS : null,
+      serverNow: Date.now(),
+    }
 
-  if (!game) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
+    // Moderátorovi povedz, či môže nastaviť plnú hru a dať odvetu.
+    if (isOwner && game.phase !== 'playing') result.level = await levelOf(session!.user, game.settings as GameSettings | null)
 
-  const isOwner = !!(session?.user && game.owner_id === session.user.id)
+    if (game.phase === 'playing' || game.phase === 'round_setup') {
+      const { data, error } = await s
+        .from('herd_rounds')
+        .select('id, idx, status, q_index, count, timer_deadline, question_seconds, settings')
+        .eq('game_code', code)
+        .order('idx', { ascending: true })
+      if (error) throw error
 
-  // ── Players ──────────────────────────────────────────────────────────────
-  const { data: players } = await s
-    .from('herd_players')
-    .select('id, name, score')
-    .eq('game_code', gameCode)
-    .order('score', { ascending: false })
+      const rounds = (data ?? []) as RoundRow[]
+      const publicRound = (r: RoundRow) => ({
+        id: r.id,
+        idx: r.idx,
+        status: r.status,
+        q_index: r.q_index ?? 0,
+        count: r.count,
+        timer_deadline: r.timer_deadline,
+        question_seconds: r.question_seconds ?? 30,
+      })
+      result.rounds = rounds.map(publicRound)
 
-  const playerList = (players ?? []) as { id: string; name: string; score: number }[]
+      const active =
+        game.phase === 'playing'
+          ? rounds.find((r) => !['ready', 'finished'].includes(r.status)) ?? rounds.find((r) => r.idx === game.active_round_index)
+          : undefined
 
-  // Verify player still belongs to this game (prevent stale IDs)
-  const myPlayerRecord = playerId ? playerList.find(p => p.id === playerId) ?? null : null
+      if (active) {
+        result.round = publicRound(active)
+        const qIndex = active.q_index ?? 0
+        const ids = active.settings?.questions ?? []
+        const open = active.status === 'running'
+        const revealed = REVEALED.includes(active.status)
 
-  const result: Record<string, unknown> = {
-    code: game.code,
-    phase: game.phase ?? 'lobby',
-    lobby_locked: !!game.lobby_locked,
-    total_rounds: game.total_rounds ?? 0,
-    active_round_index: game.active_round_index ?? 0,
-    isOwner,
-    playerCount: playerList.length,
-    players: playerList,
-    myPlayer: myPlayerRecord,
-  }
+        const [question, answers, mine] = await Promise.all([
+          ids[qIndex]
+            ? s.from('herd_questions')
+                .select('id, question_text, answer_a, answer_b, answer_c, answer_d, correct_answer, fun_fact')
+                .eq('id', ids[qIndex])
+                .maybeSingle()
+            : Promise.resolve({ data: null, error: null }),
+          open || revealed
+            ? s.from('herd_answers').select('answer').eq('game_code', code).eq('round_id', active.id).eq('q_index', qIndex)
+            : Promise.resolve({ data: [], error: null }),
+          myPlayer && (open || revealed)
+            ? s.from('herd_answers')
+                .select('answer')
+                .eq('game_code', code)
+                .eq('round_id', active.id)
+                .eq('q_index', qIndex)
+                .eq('player_id', myPlayer.id)
+                .limit(1)
+            : Promise.resolve({ data: [], error: null }),
+        ])
+        const err = question.error ?? answers.error ?? mine.error
+        if (err) throw err
 
-  // ── Active Round (playing / round_setup) ─────────────────────────────────
-  if (game.phase === 'playing' || game.phase === 'round_setup') {
-    const { data: rounds } = await s
-      .from('herd_rounds')
-      .select('id, idx, status, q_index, count, timer_deadline, question_seconds, scoring_mode, settings, category')
-      .eq('game_code', gameCode)
-      .order('idx', { ascending: true })
-
-    const allRounds = rounds ?? []
-    result.rounds = allRounds.map(r => ({
-      id: r.id,
-      idx: r.idx,
-      status: r.status,
-      q_index: r.q_index ?? 0,
-      count: r.count,
-      timer_deadline: r.timer_deadline,
-      question_seconds: r.question_seconds ?? game.question_seconds ?? 30,
-      scoring_mode: r.scoring_mode ?? game.scoring_mode ?? 'simple',
-    }))
-
-    // Active round: first that is not ready/finished
-    const activeRound = allRounds.find(r =>
-      !['ready', 'finished'].includes(r.status ?? '')
-    ) ?? allRounds.find(r => r.idx === (game.active_round_index ?? 0))
-
-    if (activeRound) {
-      const roundInfo = {
-        id: activeRound.id,
-        idx: activeRound.idx,
-        status: activeRound.status,
-        q_index: activeRound.q_index ?? 0,
-        count: activeRound.count,
-        timer_deadline: activeRound.timer_deadline,
-        question_seconds: activeRound.question_seconds ?? game.question_seconds ?? 30,
-        scoring_mode: activeRound.scoring_mode ?? game.scoring_mode ?? 'simple',
-      }
-      result.round = roundInfo
-
-      // ── Current Question ──────────────────────────────────────────────────
-      const questionIds: string[] = (activeRound.settings as any)?.questions ?? []
-      const qIndex = activeRound.q_index ?? 0
-      const questionId = questionIds[qIndex]
-
-      if (questionId) {
-        const { data: q } = await s
-          .from('herd_questions')
-          .select('id, question_text, answer_a, answer_b, answer_c, answer_d, correct_answer, fun_fact')
-          .eq('id', questionId)
-          .maybeSingle()
-
+        const q = question.data
         if (q) {
-          const revealAnswer = ['locked', 'results', 'finished'].includes(activeRound.status ?? '')
           result.question = {
             id: q.id,
             text: q.question_text,
@@ -114,92 +118,28 @@ export async function GET(req: NextRequest, context: any) {
             b: q.answer_b,
             c: q.answer_c,
             d: q.answer_d,
-            correct: revealAnswer ? (q.correct_answer as string) : null,
-            // Fun fact is the moderator's line to read aloud — never sent to players.
-            funFact: revealAnswer && isOwner ? ((q as any).fun_fact ?? null) : null,
+            correct: revealed ? String(q.correct_answer).trim().toUpperCase() : null,
+            // Zaujímavosť číta nahlas moderátor.
+            funFact: revealed && isOwner ? q.fun_fact ?? null : null,
             qIndex,
-            total: questionIds.length,
+            total: ids.length,
           }
         }
-      }
+        result.myAnswer = mine.data?.[0]?.answer ?? null
 
-      // ── Player's own answer ───────────────────────────────────────────────
-      // Always send an explicit value for the current round/question so the
-      // client never carries a stale selection from the previous round.
-      if (playerId) {
-        if (activeRound.status === 'shown') {
-          result.myAnswer = null // answers not open yet
-        } else {
-          const { data: ans } = await s
-            .from('herd_answers')
-            .select('answer')
-            .eq('game_code', gameCode)
-            .eq('round_id', activeRound.id)
-            .eq('q_index', qIndex)
-            .eq('player_id', playerId)
-            .maybeSingle()
-          result.myAnswer = ans?.answer ?? null
+        const given = answers.data ?? []
+        result.answeredCount = given.length
+        if (revealed) {
+          const spread: Record<string, number> = { A: 0, B: 0, C: 0, D: 0 }
+          for (const a of given) if (a.answer && a.answer in spread) spread[a.answer]++
+          result.answerStats = spread
         }
-      }
-
-      // ── Answer count + stats ─────────────────────────────────────────────
-      // The plain count is visible to everyone as soon as the timer runs, so
-      // the moderator knows when to lock and players see live progress.
-      // The A/B/C/D distribution stays moderator-only and only after the round
-      // is locked, so it never biases players who are still answering.
-      if (['running', 'locked', 'results'].includes(activeRound.status ?? '')) {
-        const { data: allAnswers } = await s
-          .from('herd_answers')
-          .select('answer')
-          .eq('game_code', gameCode)
-          .eq('round_id', activeRound.id)
-          .eq('q_index', qIndex)
-
-        const rows = allAnswers ?? []
-        result.answeredCount = rows.length
-
-        // A/B/C/D distribution: shown to everyone once the round is locked
-        // (nobody can still be answering, so it no longer biases anyone) —
-        // same as Kahoot/Quizizz. During 'running' it stays hidden.
-        if (['locked', 'results'].includes(activeRound.status ?? '')) {
-          const stats: Record<string, number> = { A: 0, B: 0, C: 0, D: 0 }
-          for (const a of rows) {
-            const k = (a.answer as string)?.toUpperCase()
-            if (k && k in stats) stats[k]++
-          }
-          result.answerStats = stats
-        }
-      }
-
-      // ── Leaderboard (results phase or finished) ───────────────────────────
-      if (['results', 'finished'].includes(activeRound.status ?? '')) {
-        result.leaderboard = playerList
       }
     }
-  }
 
-  // ── Final phase leaderboard ───────────────────────────────────────────────
-  if (game.phase === 'final') {
-    result.leaderboard = playerList
+    return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } })
+  } catch (err) {
+    console.error('[herd-vote] state', err)
+    return fail('SERVER', 500)
   }
-
-  // ── Configured rounds summary for moderator in round_setup ───────────────
-  if (isOwner && game.phase === 'round_setup') {
-    const { data: configuredRounds } = await s
-      .from('herd_rounds')
-      .select('id, idx, status, count, scoring_mode, question_seconds, category')
-      .eq('game_code', gameCode)
-      .order('idx', { ascending: true })
-    result.configuredRounds = (configuredRounds ?? []).map(r => ({
-      id: r.id,
-      idx: r.idx,
-      status: r.status,
-      count: r.count,
-      scoring_mode: r.scoring_mode,
-      question_seconds: r.question_seconds,
-      category: r.category,
-    }))
-  }
-
-  return NextResponse.json(result)
 }

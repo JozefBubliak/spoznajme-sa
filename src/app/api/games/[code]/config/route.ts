@@ -1,82 +1,31 @@
-﻿// PATH: src/app/api/games/[code]/config/route.ts
+// Počet kôl. { reset: true } vráti moderátora na výber kategórií.
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { supabaseServer } from '@/integrations/supabase/server'
-import { getSession } from '@/app/api/games/_session'
+import { fail, hostRoute } from '../../_host'
+import { levelOf } from '../../_access'
+import { sizeLimits } from '@/lib/herdvote/rules'
 
 export const dynamic = 'force-dynamic'
 
-// Načítanie aktuálnej konfigurácie hry
+export const POST = hostRoute(async ({ s, code, user, game }, body) => {
+  if (game.phase !== 'config' && game.phase !== 'round_setup') return fail('WRONG_STATE', 409)
 
-export async function GET(_req: NextRequest, context: any) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ error: 'Invalid route' }, { status: 400 })
-  }
+  const reset = body.reset === true
+  const total = Number(body.totalRounds)
+  const level = await levelOf(user, game.settings)
+  if (level === 'none') return fail('NO_ACCESS', 402)
+  if (!reset && (!Number.isInteger(total) || total < 1)) return fail('BAD_INPUT')
+  if (!reset && total > sizeLimits(level).rounds) return level === 'trial' ? fail('TRIAL_LIMIT', 402) : fail('BAD_INPUT')
 
-  const s = supabaseServer() // service role — bypasses RLS
-  const { data, error } = await s
+  // Najprv fáza, a len ak sa hra medzitým nespustila. Rozohratá hra sa tak nedá vrátiť na začiatok.
+  const { data: moved, error } = await s
     .from('herd_games')
-    .select('code,total_rounds,prep_seconds,question_seconds,scoring_mode')
-    .eq('code', gameCode)
-    .eq('owner_id', session.user.id)
-    .single()
-
-  if (error || !data) {
-    return NextResponse.json({ error: 'Game not found' }, { status: 404 })
-  }
-
-  return NextResponse.json({
-    ok: true,
-    code: data.code,
-    config: {
-      totalRounds: data.total_rounds ?? 0,
-      prepSeconds: data.prep_seconds ?? 0,
-      questionSeconds: data.question_seconds ?? 0,
-      scoringMode: data.scoring_mode ?? 'simple',
-    },
-  })
-}
-
-// Uloženie / update konfigurácie hry
-export async function POST(req: NextRequest, context: any) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ error: 'Invalid route' }, { status: 400 })
-  }
-
-  const body = await req.json().catch(() => ({} as any))
-  const totalRounds =
-    typeof body.totalRounds === 'number'
-      ? body.totalRounds
-      : typeof body.rounds === 'number'
-        ? body.rounds
-        : undefined
-  const prepSeconds = typeof body.prepSeconds === 'number' ? body.prepSeconds : undefined
-  const questionSeconds = typeof body.questionSeconds === 'number' ? body.questionSeconds : undefined
-  const scoringMode = typeof body.scoringMode === 'string' ? body.scoringMode : undefined
-
-  const updates: Record<string, any> = {
-    phase: 'round_setup',
-    owner_id: session.user.id,
-  }
-  if (typeof totalRounds === 'number') updates.total_rounds = totalRounds
-  if (typeof prepSeconds === 'number') updates.prep_seconds = prepSeconds
-  if (typeof questionSeconds === 'number') updates.question_seconds = questionSeconds
-  if (typeof scoringMode === 'string') updates.scoring_mode = scoringMode
-
-  const s = supabaseServer() // service role — bypasses RLS for table writes
-  const { error } = await s
-    .from('herd_games')
-    .upsert({ code: gameCode, ...updates }, { onConflict: 'code' })
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 })
-  }
-
-  return NextResponse.json({ ok: true, phase: 'round_setup' })
-}
+    .update(reset ? { phase: 'config', total_rounds: 0 } : { phase: 'round_setup', total_rounds: total })
+    .eq('code', code)
+    .eq('phase', game.phase)
+    .select('code')
+  if (error) throw error
+  if (!moved?.length) return fail('WRONG_STATE', 409)
+  const cleared = await s.from('herd_rounds').delete().eq('game_code', code).eq('status', 'ready')
+  if (cleared.error) throw cleared.error
+  return NextResponse.json({ ok: true })
+})

@@ -2,10 +2,17 @@
 // Standalone Herd Vote hub — own nav, no global SiteHeader
 import { use } from 'react'
 import Link from 'next/link'
+import { Geist, Instrument_Serif } from 'next/font/google'
 import { usePathname } from 'next/navigation'
+import { herdTexts } from '@/lib/herdvote/texts'
 import { useAuth } from '@/hooks/useAuth'
 
+// Globálne písmo webu nemá slovenské znaky (ľ, č, ť…), preto si ho hra načíta aj s latin-ext.
+const sans = Geist({ variable: '--font-geist-sans', subsets: ['latin', 'latin-ext'] })
+const heading = Instrument_Serif({ variable: '--font-instrument-serif', subsets: ['latin', 'latin-ext'], weight: '400' })
+
 function HerdVoteNav({ lang }: { lang: string }) {
+  const t = herdTexts(lang).nav
   const pathname = usePathname()
   const { user, signOut } = useAuth()
 
@@ -22,8 +29,8 @@ function HerdVoteNav({ lang }: { lang: string }) {
             <span className="font-mono tracking-widest text-xs">HERD VOTE</span>
           </Link>
           <Link href={`/${lang}/herd-vote`}
-            className="text-xs text-white/40 hover:text-white/70 transition-colors">
-            ← Odísť z hry
+            className="text-xs text-white/80 hover:text-white transition-colors">
+            {t.leave}
           </Link>
         </div>
       </header>
@@ -45,16 +52,16 @@ function HerdVoteNav({ lang }: { lang: string }) {
         {/* Nav links */}
         <nav className="hidden sm:flex items-center gap-5 text-xs font-semibold uppercase tracking-widest">
           <Link href={`/${lang}/herd-vote`}
-            className="text-white/50 hover:text-white transition-colors">
-            Hra
+            className="text-white/80 hover:text-white transition-colors">
+            {t.home}
           </Link>
           <Link href={`/${lang}/herd-vote/kategorie`}
-            className="text-white/50 hover:text-white transition-colors">
-            Kategórie
+            className="text-white/80 hover:text-white transition-colors">
+            {t.categories}
           </Link>
           <Link href={`/${lang}/b2b`}
-            className="text-white/50 hover:text-white transition-colors">
-            Firmy & školy
+            className="text-white/80 hover:text-white transition-colors">
+            {t.business}
           </Link>
         </nav>
 
@@ -62,23 +69,23 @@ function HerdVoteNav({ lang }: { lang: string }) {
         <div className="flex items-center gap-3 shrink-0">
           {user ? (
             <>
-              <span className="hidden md:block text-xs text-white/30 truncate max-w-[140px]">
+              <span className="hidden md:block text-xs text-white/70 truncate max-w-[140px]">
                 {user.email}
               </span>
               <button onClick={signOut}
-                className="text-xs text-white/40 hover:text-white/70 transition-colors">
-                Odhlásiť
+                className="text-xs text-white/80 hover:text-white transition-colors">
+                {t.signOut}
               </button>
             </>
           ) : (
             <Link href={`/auth?next=/${lang}/herd-vote/lobby`}
-              className="text-xs text-white/50 hover:text-white transition-colors">
-              Prihlásiť sa
+              className="text-xs text-white/80 hover:text-white transition-colors">
+              {t.signIn}
             </Link>
           )}
           <Link href={`/${lang}/herd-vote/lobby`}
             className="px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-colors">
-            Vytvoriť hru
+            {t.create}
           </Link>
         </div>
       </div>
@@ -96,10 +103,10 @@ export default function HerdVoteHubLayout({
   const { lang } = use(params)
 
   return (
-    <div className="hv-bg min-h-screen">
+    <div className={`${sans.variable} ${heading.variable} hv-bg min-h-screen font-sans`}>
       <HerdVoteNav lang={lang} />
       {/* Offset for fixed nav — gradient continues seamlessly behind it */}
-      <div className="pt-14">
+      <div className="hv-shell pt-14">
         {children}
       </div>
     </div>

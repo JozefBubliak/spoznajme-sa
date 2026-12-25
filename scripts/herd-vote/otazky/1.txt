@@ -1,0 +1,109 @@
+# Hlavné mestá sveta
+Aké je hlavné mesto Austrálie?|Canberra|Sydney|Melbourne|Perth|Canberru postavili ako kompromis medzi súperiacimi mestami Sydney a Melbourne.
+Aké je hlavné mesto Kanady?|Ottawa|Toronto|Montreal|Vancouver|V Ottawe sa v zime korčuľuje po kanáli Rideau.
+Aké je hlavné mesto Turecka?|Ankara|Istanbul|Izmir|Antalya|Ankara je hlavným mestom od roku 1923.
+Aké je hlavné mesto Brazílie?|Brazília|Rio de Janeiro|São Paulo|Salvador|Pôdorys Brazílie zhora pripomína lietadlo.
+Aké je hlavné mesto Nového Zélandu?|Wellington|Auckland|Christchurch|Hamilton|Wellington je najjužnejšie hlavné mesto samostatného štátu.
+Aké je hlavné mesto Maroka?|Rabat|Casablanca|Marrákeš|Fès|Casablanca je väčšia a slávnejšia, parlament však sídli v Rabate.
+Aké je hlavné mesto Islandu?|Reykjavík|Akureyri|Oslo|Nuuk|Názov Reykjavík znamená približne „dymiaca zátoka“.
+Aké je hlavné mesto Vietnamu?|Hanoj|Hočiminovo Mesto|Da Nang|Vientiane|Hočiminovo Mesto sa kedysi volalo Saigon.
+Aké je hlavné mesto Slovinska?|Ľubľana|Maribor|Záhreb|Koper|Symbolom Ľubľany je drak.
+Aké je hlavné mesto Kene?|Nairobi|Mombasa|Kampala|Dodoma|Na okraji Nairobi je národný park s levmi a žirafami.
+Aké je hlavné mesto Peru?|Lima|Cusco|Quito|La Paz|Cusco bolo hlavným mestom Inkov.
+Aké je hlavné mesto Portugalska?|Lisabon|Porto|Faro|Braga|Lisabon v roku 1755 zničilo obrovské zemetrasenie.
+Ktoré hlavné mesto leží na rieke Temža?|Londýn|Dublin|Paríž|Edinburgh|Temža preteká aj Oxfordom.
+Aké je hlavné mesto Lotyšska?|Riga|Tallinn|Vilnius|Helsinki|Riga je známa secesnými domami.
+Aké je hlavné mesto Južnej Kórey?|Soul|Pusan|Pchjongjang|Inčchon|Soul leží na rieke Han.
+Aké je hlavné mesto Chorvátska?|Záhreb|Split|Dubrovník|Sarajevo|V Záhrebe je múzeum rozpadnutých vzťahov.
+Ktoré hlavné mesto je postavené na štrnástich ostrovoch?|Štokholm|Kodaň|Oslo|Helsinki|Ostrovy Štokholmu spájajú desiatky mostov.
+Aké je hlavné mesto Egypta?|Káhira|Alexandria|Luxor|Gíza|Pyramídy v Gíze stoja hneď na okraji Káhiry.
+Aké je hlavné mesto Mongolska?|Ulanbátar|Astana|Biškek|Taškent|Ulanbátar znamená „červený hrdina“.
+Aké je hlavné mesto Kuby?|Havana|San Juan|Kingston|Santiago de Cuba|V Havane dodnes jazdia americké autá z 50. rokov.
+
+# Vlajky štátov
+Ktorý štát má na vlajke javorový list?|Kanada|Írsko|Fínsko|Nový Zéland|Dnešná kanadská vlajka platí od roku 1965.
+Vlajka ktorej krajiny je biela s červeným kruhom?|Japonsko|Bangladéš|Turecko|Čína|Kruh predstavuje slnko. Bangladéš má červený kruh na zelenom poli.
+Ktorý štát nemá obdĺžnikovú vlajku?|Nepál|Bhután|Srí Lanka|Mongolsko|Nepálsku vlajku tvoria dva trojuholníky nad sebou.
+Aké farby má vlajka Talianska?|Zelená, biela, červená|Modrá, biela, červená|Zelená, biela, oranžová|Čierna, červená, žltá|Zelená, biela a oranžová patrí Írsku.
+Ktorý štát má na vlajke dvojhlavého čierneho orla na červenom poli?|Albánsko|Srbsko|Čierna Hora|Severné Macedónsko|Albánci svoju krajinu volajú Shqipëria.
+Koľko hviezd má vlajka USA?|50|48|52|13|Trinásť pruhov pripomína pôvodné kolónie.
+Koľko hviezd má vlajka Európskej únie?|12|15|27|28|Dvanásť je symbol jednoty a nesúvisí s počtom členov.
+Ktorý štát má štvorcovú vlajku s bielym krížom na červenom poli?|Švajčiarsko|Dánsko|Gruzínsko|Rakúsko|Štvorcovú vlajku má aj Vatikán.
+Ktorý strom je na vlajke Libanonu?|Céder|Palma|Oliva|Dub|Cédrové drevo vyvážali z Libanonu už v staroveku.
+Ktorá vlajka má modrý kríž na bielom poli?|Fínska|Švédska|Nórska|Dánska|Severské vlajky majú kríž posunutý k žrdi.
+Aký znak je na vlajke Izraela?|Dávidova hviezda|Menora|Polmesiac|Lev|Modré pruhy pripomínajú židovský modlitebný plášť.
+Ktorá krajina má na vlajke zlaté slnko s orlom na modrom poli?|Kazachstan|Uzbekistan|Argentína|Uruguaj|Pod slnkom letí stepný orol.
+Čo je na vlajke Walesu?|Červený drak|Zlatý lev|Biely jednorožec|Harfa|Jednorožec je zasa národným zvieraťom Škótska.
+Vlajka ktorého štátu má uprostred modré koleso s 24 lúčmi?|India|Irán|Pakistan|Srí Lanka|Koleso sa volá Ašókova čakra.
+Koľko prúžkov má vlajka Ukrajiny?|2|3|4|5|Často sa vykladá ako modrá obloha nad žltým obilím.
+Aké zviera je na vlajke Srí Lanky?|Lev s mečom|Slon|Tiger|Páv|Meč drží lev v pravej labe.
+Vlajka ktorého štátu je červená s bielym polmesiacom a hviezdou?|Turecko|Alžírsko|Pakistan|Azerbajdžan|Podobnú vlajku má Tunisko, znak je však v bielom kruhu.
+Aké farby má vlajka Nemecka zhora nadol?|Čierna, červená, zlatá|Červená, čierna, zlatá|Zlatá, červená, čierna|Čierna, zlatá, červená|Belgicko má rovnaké farby v zvislých pruhoch a inom poradí.
+Aký vták je na vlajke Mexika?|Orol|Papagáj|Kondor|Kolibrík|Orol sedí na kaktuse a drží hada, podľa aztéckej legendy.
+Koľko vrchov je na slovenskej vlajke v znaku?|3|2|4|1|Trojvršie sa tradične spája s Tatrami, Matrou a Fatrou.
+
+# Hory & Pohoria
+Ktorý vrch je najvyšší na svete nad hladinou mora?|Mount Everest|K2|Kančendženga|Lhoce|Everest meria približne 8 849 metrov.
+Ktorý vrch je najvyšší na Slovensku?|Gerlachovský štít|Lomnický štít|Kriváň|Rysy|Gerlachovský štít má 2 655 metrov.
+V ktorom pohorí leží Mont Blanc?|Alpy|Pyreneje|Apeniny|Karpaty|Popod Mont Blanc vedie cestný tunel z Francúzska do Talianska.
+Ktorý vrch je najvyšší v Afrike?|Kilimandžáro|Mount Kenya|Tubkal|Ras Dašan|Kilimandžáro je sopka v Tanzánii.
+Ktoré pohorie je najdlhšie na pevnine?|Andy|Himaláje|Skalnaté vrchy|Ural|Andy sa tiahnu asi 7 000 kilometrov.
+Ktorý vrch je najvyšší v Severnej Amerike?|Denali|Mount Logan|Mount Whitney|Mount Rainier|Denali stojí na Aljaške.
+Ktorá hora je najvyššia v Japonsku?|Fudži|Aso|Haku|Tate|Fudži je sopka, naposledy vybuchla v roku 1707.
+Kto prví dokázateľne vystúpili na Mount Everest?|Hillary a Norgay|Messner a Habeler|Mallory a Irvine|Herzog a Lachenal|Podarilo sa im to 29. mája 1953.
+Ktorý vrch je na slovenských centových minciach?|Kriváň|Rysy|Chopok|Ďumbier|Je na minciach v hodnote 1, 2 a 5 centov.
+Ktorý vrch je najvyšší v Nízkych Tatrách?|Ďumbier|Chopok|Dereše|Kráľova hoľa|Ďumbier má 2 043 metrov.
+Ktoré pohorie oddeľuje Španielsko od Francúzska?|Pyreneje|Alpy|Jura|Vogézy|V Pyrenejach leží aj malý štát Andorra.
+Ktoré pohorie sa tradične berie ako hranica Európy a Ázie?|Ural|Kaukaz|Altaj|Karpaty|Ural sa tiahne Ruskom asi 2 500 kilometrov.
+Ako sa volá najvyšší vrch Grécka, sídlo bohov?|Olymp|Parnas|Athos|Ida|Olymp meria 2 917 metrov.
+Koľko je na svete vrchov vyšších než 8 000 metrov?|14|7|10|21|Všetky ležia v Himalájach a Karakorame.
+Kto ako prvý zdolal všetkých štrnásť osemtisícoviek?|Reinhold Messner|Edmund Hillary|Jerzy Kukuczka|Walter Bonatti|Messner to dokončil v roku 1986.
+Na hranici Talianska a ktorej krajiny stojí Matterhorn?|Švajčiarsko|Rakúsko|Francúzsko|Slovinsko|Jeho tvar preslávila čokoláda Toblerone.
+Akú prezývku má hora K2?|Divoká hora|Biela pani|Zlatá hora|Spiaci obor|K2 je druhá najvyššia hora sveta.
+Aký vrch je najvyšší v Európe, ak k nej počítame Kaukaz?|Elbrus|Mont Blanc|Kazbek|Dufourspitze|Elbrus je vyhasnutá sopka s dvoma vrcholmi.
+Ktorá stolová hora sa týči nad Kapským Mestom?|Table Mountain|Drakensberg|Kilimandžáro|Uluru|Oblakom na jej vrchole miestni hovoria „obrus“.
+Na ktorý tatranský vrch vedie lanovka zo Skalnatého plesa?|Lomnický štít|Gerlachovský štít|Kriváň|Slavkovský štít|Lomnický štít je druhý najvyšší vrch Slovenska.
+
+# Rieky, jazerá & oceány
+Ktorý oceán je najväčší?|Tichý oceán|Atlantický oceán|Indický oceán|Severný ľadový oceán|Tichý oceán je väčší než všetka pevnina spolu.
+Do ktorého mora sa vlieva Dunaj?|Čierne more|Jadranské more|Baltské more|Stredozemné more|Dunaj preteká alebo sa dotýka desiatich štátov.
+Ktorá rieka je najdlhšia na Slovensku?|Váh|Hron|Dunaj|Hornád|Váh vzniká sútokom Bieleho a Čierneho Váhu.
+Ktoré jazero je najhlbšie na svete?|Bajkal|Tanganika|Kaspické more|Horné jazero|Bajkal má vyše 1 600 metrov a približne pätinu tekutej sladkej vody na povrchu Zeme.
+Ktorou krajinou preteká rieka Ganga?|India|Egypt|Čína|Irán|Pre hinduistov je Ganga posvätná.
+Ktorá rieka preteká Parížom?|Seina|Loira|Rýn|Rhôna|Pozdĺž Seiny sa predávajú staré knihy.
+Ktorá rieka preteká Prahou?|Vltava|Labe|Morava|Odra|Vltava je najdlhšia rieka Česka.
+Ktorá rieka preteká Grand Canyonom?|Colorado|Mississippi|Rio Grande|Columbia|Rieka hĺbila kaňon milióny rokov.
+Medzi ktorými krajinami ležia Niagarské vodopády?|USA a Kanada|USA a Mexiko|Brazília a Argentína|Zambia a Zimbabwe|Medzi Zambiou a Zimbabwe sú Viktóriine vodopády.
+Ako sa volá najvyšší vodopád sveta?|Angelov vodopád|Niagara|Iguazú|Viktóriine vodopády|Angelov vodopád vo Venezuele meria 979 metrov.
+Kde sa nachádza najhlbšie miesto oceánu?|Mariánska priekopa|Portorická priekopa|Jávska priekopa|Tonžská priekopa|Je hlboká takmer 11 kilometrov.
+Ktoré more je také slané, že sa v ňom ľahko vznášaš?|Mŕtve more|Čierne more|Červené more|Baltské more|Mŕtve more je v skutočnosti slané jazero.
+Ktorá rieka preteká Bagdadom?|Tigris|Eufrat|Níl|Jordán|Medzi Tigrisom a Eufratom ležala Mezopotámia.
+Ktorý prieplav spája Stredozemné a Červené more?|Suezský|Panamský|Korintský|Kielský|Suezský prieplav otvorili v roku 1869.
+Ktorá rieka má najviac vody na svete?|Amazonka|Níl|Jang-c’-ťiang|Kongo|Amazonka privádza do oceánu približne pätinu vody všetkých riek.
+Ako sa volá najväčšia priehrada na Slovensku podľa plochy?|Oravská priehrada|Zemplínska šírava|Liptovská Mara|Domaša|Z Oravskej priehrady vyčnieva Slanický ostrov umenia.
+Aké veľké jazero leží v Maďarsku?|Balaton|Neziderské jazero|Bodamské jazero|Ohridské jazero|Balaton je najväčšie jazero strednej Európy.
+Ktorá rieka tvorí časť hranice medzi USA a Mexikom?|Rio Grande|Colorado|Missouri|Orinoko|V Mexiku ju volajú Río Bravo.
+Pri ktorom meste sa Morava vlieva do Dunaja?|Pod hradom Devín|V Komárne|V Štúrove|Pri Piešťanoch|Devín stojí priamo nad sútokom.
+Čo je ústie rieky rozvetvené do viacerých ramien?|Delta|Meander|Fjord|Atol|Dunajská delta je domovom stoviek druhov vtákov.
+
+# Filmy
+Kto režíroval film Titanic z roku 1997?|James Cameron|Steven Spielberg|Ridley Scott|Peter Jackson|Titanic získal 11 Oscarov.
+Ktorý herec hral Forresta Gumpa?|Tom Hanks|Tom Cruise|Kevin Costner|Robin Williams|Hanks za rolu dostal Oscara.
+Aké zviera je hlavnou hrozbou vo filme Čeľuste?|Žralok|Krokodíl|Medveď|Piraňa|Mechanický žralok sa pri nakrúcaní stále kazil.
+Ktorý film povedal svetu „Nech ťa sprevádza Sila“?|Hviezdne vojny|Star Trek|Matrix|Avatar|Prvý film vznikol v roku 1977.
+Kto hral kapitána Jacka Sparrowa?|Johnny Depp|Orlando Bloom|Brad Pitt|Colin Farrell|Depp sa inšpiroval gitaristom Keithom Richardsom.
+Akú pilulku si vezme Neo v Matrixe?|Červenú|Modrú|Zelenú|Bielu|Modrá by ho vrátila do pohodlnej ilúzie.
+Ako sa volá psychopatický vrah z Mlčania jahniat?|Hannibal Lecter|Norman Bates|Jack Torrance|Patrick Bateman|Anthony Hopkins je vo filme len necelú polhodinu.
+Kto zložil hudbu k filmu Hviezdne vojny?|John Williams|Hans Zimmer|Ennio Morricone|Howard Shore|Williams zložil aj hudbu k Čeľustiam a Indiana Jonesovi.
+Koľko Oscarov získal Pán prsteňov: Návrat kráľa?|11|7|9|14|Premenil všetky svoje nominácie.
+Ktorý slovensko-český film získal Oscara za rok 1965?|Obchod na korze|Vesničko má středisková|Kolja|Ostře sledované vlaky|Réžia: Ján Kadár a Elmar Klos.
+V akom meste Kevin zostane sám v druhom diele Sám doma?|New York|Chicago|Boston|Los Angeles|V prvom diele je doma na predmestí Chicaga.
+Čo je vo filme Návrat do budúcnosti stroj času?|Auto DeLorean|Telefónna búdka|Vlak|Lietadlo|Auto muselo dosiahnuť 88 míľ za hodinu.
+Kto hral Terminátora?|Arnold Schwarzenegger|Sylvester Stallone|Bruce Willis|Dolph Lundgren|Slávne „I’ll be back“ zaznelo prvýkrát v roku 1984.
+Ktorú rolu hral Heath Ledger v Temnom rytierovi?|Joker|Batman|Two-Face|Bane|Oscara získal posmrtne.
+Kto nakrútil film Psycho so slávnou scénou v sprche?|Alfred Hitchcock|Stanley Kubrick|Orson Welles|Billy Wilder|Ako krv poslúžil čokoládový sirup.
+Kde sa odohráva väčšina Jurského parku?|Na ostrove|Na púšti|V Londýne|V Antarktíde|Dinosaury v prvom filme vidno len asi štvrť hodiny.
+Ktorý film je o Vianociach v mrakodrape Nakatomi?|Smrtonosná pasca|Smrtonosná zbraň|Rýchlosť|Rambo|Hrdinom je policajt John McClane.
+Na ktorom mesiaci sa odohráva film Avatar?|Pandora|Arrakis|Tatooine|Solaris|Obyvatelia Pandory sa volajú Na’vi.
+Kto hral Rockyho Balbou?|Sylvester Stallone|Robert De Niro|Mickey Rourke|Al Pacino|Stallone napísal aj scenár.
+Ako sa volá najvyššia cena filmového festivalu v Cannes?|Zlatá palma|Zlatý medveď|Zlatý lev|Krištáľový glóbus|Zlatý medveď je z Berlína, Zlatý lev z Benátok a Krištáľový glóbus z Karlových Varov.

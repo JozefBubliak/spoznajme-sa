@@ -137,12 +137,18 @@ export async function bigConfetti() {
 
 // ─── Fun nickname suggestions (SK) ───────────────────────────────────────────
 
-const ADJ = ['Bystrý', 'Tichá', 'Rýchly', 'Zlatý', 'Divoký', 'Múdry', 'Šťastná', 'Tajný', 'Veselý', 'Ostrý', 'Chytrá', 'Smelý']
-const NOUN = ['Jež', 'Líška', 'Sokol', 'Vlk', 'Ryś', 'Bobor', 'Kuna', 'Vydra', 'Jeleň', 'Orol', 'Medveď', 'Delfín']
-export function randomNick() {
-  const a = ADJ[Math.floor(Math.random() * ADJ.length)]
-  const n = NOUN[Math.floor(Math.random() * NOUN.length)]
-  return `${a} ${n}`
+// Prídavné meno musí ladiť s rodom zvieraťa: Bystrý Jež, Bystrá Líška.
+const ADJ: [string, string][] = [
+  ['Bystrý', 'Bystrá'], ['Tichý', 'Tichá'], ['Rýchly', 'Rýchla'], ['Zlatý', 'Zlatá'], ['Divoký', 'Divoká'], ['Múdry', 'Múdra'],
+  ['Šťastný', 'Šťastná'], ['Tajný', 'Tajná'], ['Veselý', 'Veselá'], ['Chytrý', 'Chytrá'], ['Smelý', 'Smelá'],
+]
+const NOUN: [string, 0 | 1][] = [
+  ['Jež', 0], ['Líška', 1], ['Sokol', 0], ['Vlk', 0], ['Rys', 0], ['Bobor', 0],
+  ['Kuna', 1], ['Vydra', 1], ['Jeleň', 0], ['Orol', 0], ['Medveď', 0], ['Delfín', 0], ['Sova', 1], ['Veverička', 1],
+]
+function randomNick() {
+  const [noun, gender] = NOUN[Math.floor(Math.random() * NOUN.length)]
+  return `${ADJ[Math.floor(Math.random() * ADJ.length)][gender]} ${noun}`
 }
 export function nickSuggestions(count = 3) {
   const out = new Set<string>()

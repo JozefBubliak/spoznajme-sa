@@ -93,12 +93,13 @@ Cieľ: čo sa komu páči/nepáči/neutrál, Double Blind. Na prod, **admin-only
 
 ## 5. Herd Vote (skupinový kvíz) — aktuálny stav
 
-Kahoot-style: moderátor + hráči cez kód. Detaily a DB realita sú v auto-memory `herd-vote-state`; zhrnutie:
+Kahoot-style: moderátor + hráči cez kód. **Pravidlá, bezpečnosť a mapa súborov: `docs/herd-vote-dokumentacia.md`.** Zhrnutie:
 
-- Orchestrátor: `src/app/[lang]/play/[code]/_Join.tsx`, feel vrstva `_fx.ts`; API `src/app/api/games/[code]/**`.
+- Obrazovky `src/app/[lang]/play/[code]/_Join.tsx`, stav a spojenie `_useGame.ts`, feel vrstva `_fx.ts`; pravidlá `src/lib/herdvote/rules.ts`; API `src/app/api/games/**` (každá akcia moderátora cez `_host.ts`, hráč cez token z `_token.ts`).
 - DB: `herd_questions` 2674 riadkov, **všetky `locale='sk'`, `classic=true`**, `correct_answer` = `'A'|'B'|'C'|'D'`, `fun_fact` naplnené. `herd_categories` 170, ale **len 23 má ≥5 otázok** — API filtruje `question_count >= 5`.
-- RPC `random_herd_questions` **v prod neexistuje** → `rounds/start` má JS fallback (filter + shuffle + slice). Funguje bez RPC.
-- **„World-class feel" je zmergované do `main`** (PR #271–#274, `origin/main` @ `dba2dec`): Web-Audio SFX, haptika, 3-2-1 odpočet, speed+streak skórovanie, fun-fact karta, konfety, leaderboard delty. Vetva `feat/herd-vote-worldclass` je hotová.
+- Migrácia `20261224_herd_vote_hardening.sql` (RLS + unikátne indexy) je pripravená, **na produkcii ešte nespustená**; hra funguje aj bez nej.
+- Cena: jedna skúšobná hra zadarmo na účet (1 kolo, 5 otázok), plná 9 €; stráži `src/app/api/games/_access.ts`. Texty `src/i18n/dictionaries/herd-vote/{sk,en}.json`.
+- Celá hra sa skúša lokálne: `e2e/herd-vote/README.md` (`npm run test:herd-vote`).
 
 ---
 
@@ -152,7 +153,7 @@ Všetko v `src/app/globals.css` (543 r.) — **dark-first**, `:root` == `.dark`.
 - `DeepTalks_Master_Dokument.docx` — stratégia, benchmarky, monetizácia, komunita, obsah, AI avatar
 - `docs/homepage-strategy.md` — štruktúra a copy homepage (SK/EN), SEO, A/B varianty, eventy
 - `docs/karticky-vizia-produkt.md` — cieľová vízia kartičiek (schéma DB, deck selector, tiers)
-- `docs/herd-vote-dokumentacia.md`, `docs/quiz-round-debugging.md` — kvíz
+- `docs/herd-vote-dokumentacia.md` — kvíz
 - `docs/BUILD_nudge_engine.md` — nudge engine
 - `podporna dokumentacia/STATUS.md` — mapa „ktorý HTML mockup → ktorý súbor“
 - `podporna dokumentacia/spracovane/*.html` — pôvodné mockupy a sitemapy

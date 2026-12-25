@@ -1,207 +1,80 @@
-﻿// PATH: src/app/api/games/[code]/rounds/start/route.ts
+// Vyberie otázky kola a ukáže prvú. Odpoveď zámerne neobsahuje otázku ani riešenie.
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { RealtimeServer } from '@/lib/realtime/server'
-import { supabaseServer } from '@/integrations/supabase/server'
-import { getSession } from '@/app/api/games/_session'
-import { asArray } from '@/lib/supabase/safe'
-import {
-  ensureActiveRun,
-  isRandomQuestionRpcUnavailable,
-  isUsageStorageUnavailable,
-} from '../../_runs'
+import { fail, hostRoute, publish, type RoundRow } from '../../../_host'
+import { ensureActiveRun, isUsageStorageUnavailable } from '../../_runs'
+import { pickQuestions } from '@/lib/herdvote/rules'
 
 export const dynamic = 'force-dynamic'
 
-function normalizeQuestionIds(data: unknown): string[] {
-  return asArray<unknown>(Array.isArray(data) ? data : [])
-    .map((row) => {
-      if (typeof row === 'string') return row
-      if (row && typeof row === 'object' && 'id' in row) {
-        const id = (row as { id?: unknown }).id
-        return typeof id === 'string' ? id : ''
-      }
-      return ''
-    })
-    .filter(Boolean)
-}
+export const POST = hostRoute(async ({ s, code, userId, game }, body) => {
+  if (game.phase !== 'round_setup' && game.phase !== 'playing') return fail('WRONG_STATE', 409)
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
-
-export async function POST(req: NextRequest, context: any) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const gameCode = String((await Promise.resolve(context?.params))?.code ?? '').toUpperCase()
-  if (!gameCode) {
-    return NextResponse.json({ error: 'Invalid route' }, { status: 400 })
-  }
-
-  const body = await req.json().catch(() => ({} as any))
-  const index = typeof body?.index === 'number' ? body.index : 0
-
-  const s = supabaseServer() // service role — bypasses RLS
-
-  // Get the round configuration
-  const { data: round, error: roundErr } = await s
+  const { data, error } = await s
     .from('herd_rounds')
-    .select('id, category, count, settings')
-    .eq('game_code', gameCode)
-    .eq('idx', index)
-    .single()
-
-  if (roundErr || !round) {
-    return NextResponse.json({ error: 'ROUND_NOT_FOUND' }, { status: 404 })
+    .select('id, idx, status, category, count, settings')
+    .eq('game_code', code)
+  if (error) throw error
+  const rounds = (data ?? []) as RoundRow[]
+  const round = rounds.find((r) => r.idx === body.index)
+  if (!round || round.status !== 'ready') return fail('WRONG_STATE', 409)
+  if (rounds.length < (game.total_rounds ?? 0) || rounds.some((r) => !['ready', 'finished'].includes(r.status))) {
+    return fail('WRONG_STATE', 409)
   }
 
-  // Ensure we have an active run for question tracking
-  const run = await ensureActiveRun(s, gameCode, session.user.id)
-  const runId = run?.id ?? null
+  const run = await ensureActiveRun(s, code, userId)
+  const [all, used] = await Promise.all([
+    s.from('herd_questions').select('id').eq('category_id', round.category).eq('classic', true).or('locale.is.null,locale.ilike.sk%'),
+    run.id
+      ? s.from('herd_question_usage').select('question_id').eq('run_id', run.id).eq('category_id', round.category)
+      : Promise.resolve({ data: [], error: null }),
+  ])
+  if (all.error) throw all.error
+  if (used.error && !isUsageStorageUnavailable(used.error)) throw used.error
 
-  const roundSettings = (round.settings as any) ?? {}
-  const localePrefix = roundSettings.localePrefix || 'sk'
+  const questions = pickQuestions(
+    (all.data ?? []).map((q) => q.id as string),
+    new Set((used.data ?? []).map((u) => u.question_id as string)),
+    round.count,
+  )
+  if (!questions.length) return fail('NOT_ENOUGH_QUESTIONS', 409)
 
-  // Check if questions are already selected for this round
-  let questionIds: string[] = []
-  if (Array.isArray(roundSettings.questions) && roundSettings.questions.length > 0) {
-    questionIds = normalizeQuestionIds(roundSettings.questions)
-  } else {
-    // Select random questions for this round
-    const { data: questions, error: qErr } = await s.rpc('random_herd_questions', {
-      cat: round.category,
-      n: round.count,
-      locale_prefix: localePrefix,
-      run: runId,
-    })
-
-    if (qErr) {
-      if (!isRandomQuestionRpcUnavailable(qErr) && !isUsageStorageUnavailable(qErr)) {
-        return NextResponse.json({ error: qErr.message }, { status: 400 })
-      }
-
-      let usedIds = new Set<string>()
-      if (runId) {
-        const { data: usedRows, error: usedErr } = await s
-          .from('herd_question_usage')
-          .select('question_id')
-          .eq('run_id', runId)
-          .eq('category_id', round.category)
-
-        if (usedErr && !isUsageStorageUnavailable(usedErr)) {
-          return NextResponse.json({ error: usedErr.message }, { status: 400 })
-        }
-
-        usedIds = new Set(
-          asArray<{ question_id: string }>(usedRows).map((row) => row.question_id)
-        )
-      }
-
-      const localeFilter = `locale.is.null,locale.ilike.${localePrefix}%`
-      const { data: fallbackQuestions, error: fallbackErr } = await s
-        .from('herd_questions')
-        .select('id')
-        .eq('category_id', round.category)
-        .eq('classic', true)
-        .or(localeFilter)
-
-      if (fallbackErr) {
-        return NextResponse.json({ error: fallbackErr.message }, { status: 400 })
-      }
-
-      questionIds = shuffle(
-        asArray<{ id: string }>(fallbackQuestions)
-          .map((row) => row.id)
-          .filter((id) => !usedIds.has(id))
-      ).slice(0, round.count)
-    } else {
-      questionIds = normalizeQuestionIds(questions)
-    }
-    if (questionIds.length < round.count) {
-      return NextResponse.json({ error: 'NOT_ENOUGH_QUESTIONS' }, { status: 400 })
-    }
-  }
-
-  // Update round with selected questions and set status to 'shown'
-  const updatedSettings = {
-    ...roundSettings,
-    questions: questionIds,
-    runId: runId
-  }
-
-  const { error: updErr } = await s
-    .from('herd_rounds')
-    .update({
-      settings: updatedSettings,
-      status: 'shown',
-      q_index: 0,
-      count: questionIds.length
-    })
-    .eq('id', round.id)
-
-  if (updErr) {
-    return NextResponse.json({ error: updErr.message }, { status: 400 })
-  }
-
-  // Record question usage to prevent repeats
-  if (runId && questionIds.length > 0) {
-    const usageRows = questionIds.map((questionId) => ({
-      owner_id: session.user.id,
-      game_code: gameCode,
-      run_id: runId,
-      category_id: round.category,
-      round_id: round.id,
-      question_id: questionId,
-    }))
-
-    const { error: usageErr } = await s.from('herd_question_usage').upsert(usageRows, {
-      onConflict: 'run_id,question_id'
-    })
-
-    if (usageErr && !isUsageStorageUnavailable(usageErr)) {
-      console.warn('[rounds/start] Unable to record question usage:', usageErr.message)
-    }
-  }
-
-  // Update game to playing state
-  await s
+  // Hra sa spustí len raz a len z nastavenia. Súbežná zmena nastavenia potom neprejde.
+  const { data: opened, error: gameErr } = await s
     .from('herd_games')
-    .update({ phase: 'playing', active_round_index: index })
-    .eq('code', gameCode)
+    .update({ phase: 'playing', active_round_index: round.idx })
+    .eq('code', code)
+    .eq('phase', game.phase)
+    .select('code')
+  if (gameErr) throw gameErr
+  if (!opened?.length) return fail('WRONG_STATE', 409)
 
-  // Get the first question to show
-  const { data: firstQuestion, error: firstQuestionErr } = await s
-    .from('herd_questions')
-    .select('*')
-    .eq('id', questionIds[0])
-    .single()
-
-  if (firstQuestionErr) {
-    return NextResponse.json({ error: firstQuestionErr.message }, { status: 400 })
+  const { data: started, error: startErr } = await s
+    .from('herd_rounds')
+    .update({ settings: { ...round.settings, questions }, status: 'shown', q_index: 0, count: questions.length, timer_deadline: null })
+    .eq('id', round.id)
+    .eq('status', 'ready')
+    .select('id')
+  if (startErr || !started?.length) {
+    // Kolo sa nespustilo. Ak nebeží ani iné, vráť hru do nastavenia, aby neuviazla.
+    if (game.phase === 'round_setup') {
+      const { count } = await s.from('herd_rounds').select('id', { count: 'exact', head: true }).eq('game_code', code).neq('status', 'ready')
+      if (count === 0) await s.from('herd_games').update({ phase: 'round_setup' }).eq('code', code).eq('phase', 'playing')
+    }
+    if (startErr) throw startErr
+    return fail('WRONG_STATE', 409)
   }
-  if (!firstQuestion) {
-    return NextResponse.json({ error: 'QUESTION_NOT_FOUND' }, { status: 404 })
+
+  if (run.id) {
+    const { error: usageErr } = await s.from('herd_question_usage').upsert(
+      questions.map((question_id) => ({
+        owner_id: userId, game_code: code, run_id: run.id, category_id: round.category, round_id: round.id, question_id,
+      })),
+      { onConflict: 'run_id,question_id' },
+    )
+    // Evidencia len bráni opakovaniu otázok, hru kvôli nej nezastavíme.
+    if (usageErr) console.warn('[herd-vote] question usage', usageErr.message)
   }
 
-  // Broadcast question show event
-  await RealtimeServer.publish(`herd-game-${gameCode.toLowerCase()}`, {
-    type: 'question:show',
-    code: gameCode,
-    roundId: round.id,
-    qIndex: 0,
-    at: Date.now()
-  })
-
-  return NextResponse.json({
-    success: true,
-    roundId: round.id,
-    question: firstQuestion,
-    totalQuestions: questionIds.length
-  })
-}
-
+  await publish(code, { type: 'question:show' })
+  return NextResponse.json({ ok: true })
+})

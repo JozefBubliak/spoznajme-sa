@@ -18,9 +18,9 @@ export async function GET(_req: NextRequest) {
       .select('id,count'),
   ])
 
-  if (catRes.error) {
-    console.error('[/api/herd-vote/categories] Supabase error:', catRes.error.code, catRes.error.message, catRes.error.details)
-    return NextResponse.json({ categories: [], _error: catRes.error.message })
+  if (catRes.error || countRes.error) {
+    console.error('[/api/herd-vote/categories] Supabase error:', catRes.error ?? countRes.error)
+    return NextResponse.json({ error: 'SERVER' }, { status: 500 })
   }
 
   const countMap = new Map(asArray(countRes.data).map((c: any) => [c.id, c.count ?? 0]))
@@ -47,6 +47,8 @@ export async function GET(_req: NextRequest) {
 
   return NextResponse.json({
     categories: playable,
-    _meta: { total: mapped.length, playable: playable.length },
+  }, {
+    // Kategórie sa menia zriedka, hodinu ich môže podávať CDN bez volania servera.
+    headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' },
   })
 }

@@ -1,52 +1,42 @@
-import { NextResponse, type NextRequest } from 'next/server'
-import { getSession } from '@/app/api/games/_session'
+// Rozohrané hry prihláseného moderátora a či má plnú hru, alebo len skúšobnú.
+import { NextResponse } from 'next/server'
+import { getSession } from '../_session'
+import { fail } from '../_host'
+import { hostAccess } from '../_access'
 import { supabaseServer } from '@/integrations/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_req: NextRequest) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+const EMPTY_LOBBY_MS = 6 * 60 * 60 * 1000
+const FORGOTTEN_MS = 7 * 24 * 60 * 60 * 1000
 
-  const s = supabaseServer() // service role — bypasses RLS
+export async function GET() {
+  try {
+    const session = await getSession()
+    if (!session) return fail('UNAUTHORIZED', 401)
 
-  // Recent, not-yet-finished games this moderator owns.
-  const { data: games } = await s
-    .from('herd_games')
-    .select('code, phase, created_at')
-    .eq('owner_id', session.user.id)
-    .in('phase', ['lobby', 'config', 'round_setup', 'playing'])
-    .order('created_at', { ascending: false })
-    .limit(20)
+    const s = supabaseServer()
+    const [{ access, trialCode }, { data, error }] = await Promise.all([hostAccess(s, session.user), s
+      .from('herd_games')
+      .select('code, phase, created_at, herd_players(count)')
+      .eq('owner_id', session.user.id)
+      .in('phase', ['lobby', 'config', 'round_setup', 'playing'])
+      .gt('created_at', new Date(Date.now() - FORGOTTEN_MS).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(20)])
+    if (error) throw error
 
-  const STALE_LOBBY_MS = 6 * 60 * 60 * 1000 // 6h
-
-  const gamesWithCounts = await Promise.all(
-    (games || []).map(async (game) => {
-      const { count: playerCount } = await s
-        .from('herd_players')
-        .select('id', { count: 'exact', head: true })
-        .eq('game_code', game.code)
-
-      return {
-        code: game.code,
-        phase: game.phase,
-        playerCount: playerCount || 0,
-        createdAt: game.created_at,
-      }
-    })
-  )
-
-  // Only surface games worth resuming: anything in progress, or a fresh lobby.
-  // An empty lobby left sitting for hours is abandoned — don't clutter the list.
-  const now = Date.now()
-  const resumable = gamesWithCounts.filter((g) => {
-    if (g.phase !== 'lobby') return true
-    if (g.playerCount > 0) return true
-    const age = now - new Date(g.createdAt as string).getTime()
-    return age < STALE_LOBBY_MS
-  })
-
-  return NextResponse.json({ games: resumable })
+    const games = (data ?? [])
+      .map((g) => ({
+        code: g.code as string,
+        phase: g.phase as string,
+        playerCount: (g.herd_players as unknown as { count: number }[])?.[0]?.count ?? 0,
+        createdAt: g.created_at as string,
+      }))
+      .filter((g) => g.phase !== 'lobby' || g.playerCount > 0 || Date.now() - Date.parse(g.createdAt) < EMPTY_LOBBY_MS)
+    return NextResponse.json({ games, access, trialCode })
+  } catch (err) {
+    console.error('[herd-vote] active games', err)
+    return fail('SERVER', 500)
+  }
 }
-

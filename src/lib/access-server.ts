@@ -15,31 +15,31 @@ export async function checkAccess(productSlug: ProductSlug): Promise<AccessResul
   const session = await getSession()
   if (!session) return 'no-auth'
 
-  const { user } = session
+  return (await userHasAccess(session.user, productSlug)) ? 'granted' : 'no-access'
+}
 
+/** Pri výpadku databázy vyhodí chybu, aby platiaci zákazník nevyzeral ako neplatiaci. */
+export async function userHasAccess(user: { id: string; email?: string | null }, productSlug: ProductSlug): Promise<boolean> {
   // Admins always have access
-  if (isAdminEmail(user.email)) return 'granted'
+  if (isAdminEmail(user.email)) return true
 
   // Testing mode: logged-in = access
-  if (TESTING_MODE) return 'granted'
+  if (TESTING_MODE) return true
 
   // Production: check entitlements table via service role (bypasses RLS)
   const s = supabaseServer()
-  const { data } = await s
+  const { data, error } = await s
     .from('user_entitlements')
     .select('id, expires_at')
     .eq('user_id', user.id)
     .eq('product_slug', productSlug)
     .maybeSingle()
 
-  if (!data) return 'no-access'
+  if (error) throw new Error(`Access check failed: ${error.message}`)
+  if (!data) return false
 
   // Check expiry
-  if (data.expires_at && new Date(data.expires_at as string) < new Date()) {
-    return 'no-access'
-  }
-
-  return 'granted'
+  return !data.expires_at || new Date(data.expires_at as string) >= new Date()
 }
 
 /**
